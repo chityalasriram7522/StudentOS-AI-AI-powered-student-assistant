@@ -67,6 +67,11 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
     )
 
 
+@app.get("/")
+def root() -> dict:
+    return {"app": "StudentOS AI", "status": "running", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health")
 def health_check() -> dict:
     db_status = "ok"
