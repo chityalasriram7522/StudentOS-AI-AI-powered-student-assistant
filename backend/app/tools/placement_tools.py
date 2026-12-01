@@ -63,13 +63,13 @@ def generate_roadmap(
     days: int,
 ) -> RoadmapResponse:
     prompt = (
-        f"Create a structured {days}-day placement preparation roadmap for target role: '{target_role}'.\n"
+        f"Create a crisp {days}-day placement preparation roadmap for '{target_role}'.\n"
         f"Current skills: {current_skills}\n"
         f"Weak areas: {weak_areas}\n"
-        "Include 3-5 sequential milestones with concrete daily/phase tasks, DSA practice problems, "
-        "and a list of identified skill gaps."
+        "Include 3-4 sequential milestones, max 3 short tasks per milestone, 2-3 specific DSA practice_problems per milestone, "
+        "and a concise list of identified skill gaps."
     )
-    roadmap = generate_structured(prompt, RoadmapResponse)
+    roadmap = generate_structured(prompt, RoadmapResponse, temperature=0.15)
     if roadmap.milestones and not roadmap.milestones[0].practice_problems:
         try:
             problems = get_dsa_provider().suggest_problems(target_role, weak_areas, count=4)
@@ -103,10 +103,10 @@ def evaluate_answer(
         f"You are a technical interviewer for '{role}' focusing on '{topic}'.\n"
         f"Question #{turn_number}: {question}\n"
         f"Candidate Answer: {answer}\n\n"
-        "Score the answer from 0 to 10, give concise constructive feedback, provide an ideal concise answer, "
-        "and ask ONE relevant follow-up question based on the candidate's answer."
+        "Score 0-10 accurately. Keep feedback (max 2 sentences), ideal_answer (max 3 sentences), "
+        "and ONE targeted followup_question crisp and direct."
     )
-    return generate_structured(prompt, EvaluatedTurnSchema)
+    return generate_structured(prompt, EvaluatedTurnSchema, temperature=0.15)
 
 
 def generate_interview_report(role: str, topic: str, turns: List[dict]) -> InterviewReportSchema:
@@ -115,8 +115,9 @@ def generate_interview_report(role: str, topic: str, turns: List[dict]) -> Inter
         for t in turns
     )
     prompt = (
-        f"Summarize this mock interview for '{role}' on '{topic}'.\n"
-        "Identify concrete strengths, weaknesses, and skill_gaps (with severity: low, medium, or high).\n\n"
+        f"Summarize this mock interview for '{role}' on '{topic}' concisely.\n"
+        "Keep summary to 2 sentences, strengths/weaknesses to max 3 short items each, "
+        "and skill_gaps with severity (low, medium, or high).\n\n"
         f"Transcript:\n{transcript}"
     )
-    return generate_structured(prompt, InterviewReportSchema)
+    return generate_structured(prompt, InterviewReportSchema, temperature=0.15)

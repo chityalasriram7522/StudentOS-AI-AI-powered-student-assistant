@@ -10,10 +10,10 @@ def find_opportunities(payload: OpportunitySearchRequest) -> OpportunityMatchRes
         f"Skills: {payload.skills or ['Python', 'Java', 'Web Dev']}\n"
         f"Interests: {payload.interests}\n"
         f"Location Preference: {payload.location_preference}\n\n"
-        "Recommend 6 real, well-known recurring internships, hackathons, fellowships, or scholarships "
-        "(e.g., GSoC, MLH Fellowships, Amazon WOW / STEP, Smart India Hackathon, Adobe/Microsoft internships, "
-        "Kaggle / IEEE / GitHub Campus programs) matched to this student's profile. "
-        "Do NOT invent fake application URLs; instead provide accurate `search_keywords`, `typical_timeline`, "
-        "`eligibility`, `why_good_fit`, `fit_score` (0-100), and a 3-step `prep_checklist`."
+        "Recommend 4-5 real, well-known recurring internships, hackathons, fellowships, or scholarships "
+        "matched to this student's profile. Be strictly accurate and concise:\n"
+        "- summary: 1 crisp sentence\n"
+        "- Do NOT invent fake URLs; give exact search_keywords, typical_timeline, short eligibility (1 line), "
+        "why_good_fit (1 sentence), realistic fit_score (0-100), and 3 short 1-line prep_checklist steps."
     )
-    return generate_structured(prompt, OpportunityMatchResponse)
+    return generate_structured(prompt, OpportunityMatchResponse, temperature=0.15)

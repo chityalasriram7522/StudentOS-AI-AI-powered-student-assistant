@@ -10,8 +10,10 @@ def generate_career_guidance(payload: CareerGuidanceRequest) -> CareerGuidanceRe
         f"Current Skills: {payload.current_skills}\n"
         f"Preferred Goal Type: {payload.goal_type}\n"
         f"Roles to Compare: {payload.roles_to_compare}\n\n"
-        "Compare the roles objectively with fit_score (0-100), key_skills_needed, pros, challenges, "
-        "and portfolio entry_projects. Provide a recommended_path, clear rationale, "
-        "a concrete 90-day action plan, and a higher_studies_vs_job_note."
+        "KEEP OUTPUT CRISP, REALISTIC & SCANNABLE:\n"
+        "- rationale: max 2 sentences\n"
+        "- higher_studies_vs_job_note: max 2 sentences\n"
+        "- per role: realistic fit_score (0-100), max 4 key_skills_needed, max 2 short pros, max 2 short challenges, max 2 concrete entry_projects\n"
+        "- action_plan_90_days: exactly 3 concise steps (Days 1-30, 31-60, 61-90)."
     )
-    return generate_structured(prompt, CareerGuidanceResponse)
+    return generate_structured(prompt, CareerGuidanceResponse, temperature=0.15)

@@ -33,11 +33,11 @@ class SummaryNotesSchema(BaseModel):
 def summarize_text(content: str, mode: str = "both") -> SummaryNotesSchema:
     prompt = (
         f"You are an expert academic tutor. Mode: {mode}.\n"
-        "Create a clear, concise executive summary and structured bullet-point study notes "
-        "from the following material.\n\n"
+        "Produce a crisp executive summary (max 120 words) and concise bullet-point study notes "
+        "(max 8 high-yield bullets) grounded ONLY in the material.\n\n"
         f"Material:\n{content[:20000]}"
     )
-    return generate_structured(prompt, SummaryNotesSchema)
+    return generate_structured(prompt, SummaryNotesSchema, temperature=0.15)
 
 
 def generate_quiz_questions(topic_or_text: str, num_questions: int = 5) -> GeneratedQuizSchema:
