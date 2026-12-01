@@ -34,11 +34,13 @@ def run_placement_agent(db: Session, user_id: int, state: Dict[str, Any]) -> Dic
         ),
     )
 
-    practice_questions = placement_tools.generate_questions(
-        topic=f"{topic} & {weak_area}" if weak_area else topic,
-        difficulty="medium",
-        count=4,
-    )
+    practice_questions = roadmap.practice_questions
+    if not practice_questions:
+        practice_questions = placement_tools.generate_questions(
+            topic=f"{topic} & {weak_area}" if weak_area else topic,
+            difficulty="medium",
+            count=4,
+        )
 
     return {
         "summary": f"Built {days}-day placement roadmap for {target_role} and saved {len(roadmap.identified_gaps)} skill gaps.",

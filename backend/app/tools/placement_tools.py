@@ -66,17 +66,10 @@ def generate_roadmap(
         f"Create a crisp {days}-day placement preparation roadmap for '{target_role}'.\n"
         f"Current skills: {current_skills}\n"
         f"Weak areas: {weak_areas}\n"
-        "Include 3-4 sequential milestones, max 3 short tasks per milestone, 2-3 specific DSA practice_problems per milestone, "
-        "and a concise list of identified skill gaps."
+        "Include 3-4 sequential milestones (max 3 short tasks + 2-3 specific DSA practice_problems per milestone), "
+        "identified_gaps, and 4 realistic technical practice_questions."
     )
-    roadmap = generate_structured(prompt, RoadmapResponse, temperature=0.15)
-    if roadmap.milestones and not roadmap.milestones[0].practice_problems:
-        try:
-            problems = get_dsa_provider().suggest_problems(target_role, weak_areas, count=4)
-            roadmap.milestones[0].practice_problems = problems
-        except Exception:
-            pass
-    return roadmap
+    return generate_structured(prompt, RoadmapResponse, temperature=0.15)
 
 
 def generate_questions(topic: str, difficulty: str = "medium", count: int = 5, q_type: str = "technical") -> List[str]:

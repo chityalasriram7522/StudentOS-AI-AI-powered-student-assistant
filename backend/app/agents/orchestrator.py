@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.agents.registry import build_router_agent_descriptions, get_enabled_agents
-from app.core.llm import generate_structured, generate_text
+from app.core.llm import generate_structured, generate_text  # noqa: F401 - kept for mock compatibility
 from app.db import SessionLocal
 from app.memory.store import extract_and_save_memory, load_memory
 from app.models import AgentRun, ChatMessage
@@ -60,12 +60,63 @@ def _parse_router_decision(message: str, memory_context: Dict[str, str]) -> Rout
         "Instructions:\n"
         "1. Determine the student's intent.\n"
         "2. Select an ordered list of agent names from the available agents above. "
-        "Note dependencies: if interview prep + study schedule + concept learning are needed, "
-        "order them as ['placement', 'planner', 'learning'].\n"
+        "If interview prep + study schedule + concept learning are needed, order as ['placement', 'planner', 'learning'].\n"
         "3. Extract structured parameters (days, topic, weak_area, hours_per_day, target_role).\n"
-        "4. If the request is genuinely too ambiguous to act on, set needs_clarification=true and provide a concise clarification_question."
+        "4. If the request is a greeting or too ambiguous to act on, set needs_clarification=true and provide a short clarification_question."
     )
-    return generate_structured(prompt, RouterDecisionSchema)
+    return generate_structured(prompt, RouterDecisionSchema, max_output_tokens=400)
+
+
+def _format_deterministic_synthesis(results: Dict[str, Any]) -> str:
+    """Instant (<1ms), 100% factual synthesis directly from structured agent outputs."""
+    sections: List[str] = []
+
+    placement = results.get("placement")
+    if isinstance(placement, dict):
+        roadmap = placement.get("roadmap") or {}
+        gaps = roadmap.get("identified_gaps") or []
+        questions = placement.get("practice_questions") or []
+        lines = ["Placement & Skill Gaps"]
+        if gaps:
+            lines.append(f"• Identified Skill Gaps: {', '.join(gaps[:5])}")
+        for m in (roadmap.get("milestones") or [])[:3]:
+            tasks = "; ".join((m.get("tasks") or [])[:2])
+            lines.append(f"• {m.get('phase')}: {m.get('focus')} ({tasks})")
+        if questions:
+            lines.append(f"• Practice Questions: {' | '.join(questions[:3])}")
+        sections.append("\n".join(lines))
+
+    planner = results.get("planner")
+    if isinstance(planner, dict):
+        plan = planner.get("plan")
+        if plan:
+            tasks = plan.get("tasks") or []
+            lines = [f"Study Plan Saved: {plan.get('title')} (Exam: {plan.get('exam_date')}, {plan.get('daily_hours')} hrs/day)"]
+            for t in tasks[:5]:
+                lines.append(f"• {t.get('date')}: {t.get('title')} ({t.get('duration_min')}m, {t.get('task_type')})")
+            if len(tasks) > 5:
+                lines.append(f"• ...plus {len(tasks) - 5} more scheduled tasks in Study Planner.")
+            sections.append("\n".join(lines))
+        else:
+            sections.append(f"Study Planner\n• {planner.get('summary', 'Ready when you upload your syllabus.')}")
+
+    learning = results.get("learning")
+    if isinstance(learning, dict):
+        lines = ["Learning & Diagnostic Quiz"]
+        if learning.get("explanation"):
+            lines.append(f"• {learning['explanation']}")
+        quiz = learning.get("quiz") or {}
+        if quiz.get("title"):
+            lines.append(f"• Saved Quiz: {quiz['title']} ({len(quiz.get('questions') or [])} questions)")
+        sections.append("\n".join(lines))
+
+    for name, res in results.items():
+        if name in ("placement", "planner", "learning"):
+            continue
+        if isinstance(res, dict):
+            sections.append(f"{name.replace('_', ' ').title()}\n• {res.get('summary', 'Completed.')}")
+
+    return "\n\n".join(sections)
 
 
 def run_orchestrator(db: Session, user_id: int, session_id: str, message: str) -> OrchestratorState:
@@ -86,62 +137,71 @@ def run_orchestrator(db: Session, user_id: int, session_id: str, message: str) -
             "clarification_question": decision.clarification_question or "",
         }
 
+    def _execute_single_agent(agent_name: str, state_snapshot: Dict[str, Any]) -> tuple[str, Dict[str, Any], int, str]:
+        spec = enabled_agents[agent_name]
+        start_ts = time.perf_counter()
+        status_str = "success"
+        try:
+            with SessionLocal() as agent_db:
+                output_payload = spec.handler(agent_db, state_snapshot["user_id"], state_snapshot)
+        except Exception as exc:
+            logger.exception("Agent '%s' failed: %s", agent_name, exc)
+            status_str = "error"
+            output_payload = {
+                "summary": f"The {agent_name} agent encountered an issue and could not complete.",
+                "error": str(exc),
+            }
+        latency_ms = int((time.perf_counter() - start_ts) * 1000)
+        return agent_name, output_payload, latency_ms, status_str
+
     def node_run_agents(state: OrchestratorState) -> Dict[str, Any]:
         results: Dict[str, Any] = {}
-        current_state = dict(state)
-        current_state["agent_results"] = results
+        selected = [a for a in state["selected_agents"] if a in enabled_agents]
+        if not selected:
+            return {"agent_results": results}
 
-        for agent_name in state["selected_agents"]:
-            spec = enabled_agents.get(agent_name)
-            if not spec:
-                continue
-            start_ts = time.perf_counter()
-            status_str = "success"
-            output_payload: Dict[str, Any]
+        # Wave 1: run all non-planner agents in parallel (placement, learning, coding_mentor, career, opportunities)
+        wave1 = [a for a in selected if a != "planner"]
+        wave2 = [a for a in selected if a == "planner"]
 
-            def _invoke():
-                with SessionLocal() as agent_db:
-                    return spec.handler(agent_db, state["user_id"], current_state)
-
-            try:
-                with ThreadPoolExecutor(max_workers=1) as pool:
-                    fut = pool.submit(_invoke)
-                    output_payload = fut.result(timeout=AGENT_TIMEOUT_SECONDS)
-            except FuturesTimeoutError:
-                status_str = "timeout"
-                output_payload = {
-                    "summary": f"The {agent_name} agent timed out. Please try again with a narrower request.",
-                    "error": "timeout",
-                }
-            except Exception as exc:
-                logger.exception("Agent '%s' failed: %s", agent_name, exc)
-                status_str = "error"
-                output_payload = {
-                    "summary": f"The {agent_name} agent encountered an issue and could not complete.",
-                    "error": str(exc),
-                }
-
-            latency_ms = int((time.perf_counter() - start_ts) * 1000)
+        def _record_run(agent_name: str, output_payload: Dict[str, Any], latency_ms: int, status_str: str):
             results[agent_name] = output_payload
-            current_state["agent_results"] = results
-
             db.add(
                 AgentRun(
                     user_id=state["user_id"],
                     session_id=state["session_id"],
                     agent=agent_name,
-                    input=json.dumps(
-                        {
-                            "message": state["message"],
-                            "extracted_params": state["extracted_params"],
-                        }
-                    ),
+                    input=json.dumps({"message": state["message"], "extracted_params": state["extracted_params"]}),
                     output=json.dumps(output_payload)[:8000],
                     latency_ms=latency_ms,
                     status=status_str,
                 )
             )
             db.commit()
+
+        if wave1:
+            base_snapshot = dict(state)
+            base_snapshot["agent_results"] = dict(results)
+            with ThreadPoolExecutor(max_workers=len(wave1)) as pool:
+                futures = {pool.submit(_execute_single_agent, name, base_snapshot): name for name in wave1}
+                for fut, name in futures.items():
+                    try:
+                        ag_name, out, lat, st = fut.result(timeout=AGENT_TIMEOUT_SECONDS)
+                        _record_run(ag_name, out, lat, st)
+                    except FuturesTimeoutError:
+                        _record_run(
+                            name,
+                            {"summary": f"The {name} agent timed out.", "error": "timeout"},
+                            AGENT_TIMEOUT_SECONDS * 1000,
+                            "timeout",
+                        )
+
+        # Wave 2: planner runs after wave 1 so it can schedule placement's roadmap
+        for name in wave2:
+            snap = dict(state)
+            snap["agent_results"] = dict(results)
+            ag_name, out, lat, st = _execute_single_agent(name, snap)
+            _record_run(ag_name, out, lat, st)
 
         return {"agent_results": results}
 
@@ -155,28 +215,7 @@ def run_orchestrator(db: Session, user_id: int, session_id: str, message: str) -
                 "final_response": "I couldn't match an agent to that request. Try asking for a study plan, placement prep, or concept explanation."
             }
 
-        prompt = (
-            "You are StudentOS AI Synthesizer. Produce a CRISP, ACCURATE, scannable summary of ONLY what the agents actually did and saved.\n"
-            "STRICT RULES:\n"
-            "- Maximum 220 words total. No filler, no generic pep talks, no repeating the prompt.\n"
-            "- Report ONLY exact facts, dates, titles, counts, and questions present in Agent Results below.\n"
-            "- Use short sections with bullet points:\n"
-            "  • Plan: exact plan title, exam date, and daily task highlights (if planner ran)\n"
-            "  • Placement & Skill Gaps: identified gaps + top 2-3 practice questions (if placement ran)\n"
-            "  • Learning & Quiz: 2-sentence core takeaway + quiz title/question count (if learning ran)\n"
-            "  • Other Agents: 1-2 line exact summary for any other agent that ran\n\n"
-            f"Student Request: {state['message']}\n\n"
-            f"Agent Results (JSON):\n{json.dumps(results)[:16000]}"
-        )
-        try:
-            combined = generate_text(prompt, temperature=0.15)
-        except Exception as exc:
-            logger.warning("Synthesizer LLM failed, falling back to deterministic summary: %s", exc)
-            combined = "\n\n".join(
-                f"**{name.title()} Agent**: {res.get('summary', 'Completed.')}"
-                for name, res in results.items()
-            )
-        return {"final_response": combined}
+        return {"final_response": _format_deterministic_synthesis(results)}
 
     def node_save_memory(state: OrchestratorState) -> Dict[str, Any]:
         if state.get("needs_clarification") and not state.get("final_response"):

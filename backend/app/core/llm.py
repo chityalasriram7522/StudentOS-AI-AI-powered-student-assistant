@@ -1,6 +1,7 @@
 import json
 import logging
 import time
+from functools import lru_cache
 from typing import Type, TypeVar
 
 from google import genai
@@ -18,14 +19,19 @@ class LLMError(RuntimeError):
     """Raised when Gemini calls fail or return unrecoverable invalid output."""
 
 
+@lru_cache(maxsize=4)
+def _cached_client(api_key: str) -> genai.Client:
+    return genai.Client(api_key=api_key)
+
+
 def _get_client() -> genai.Client:
     settings = get_settings()
     if not settings.GEMINI_API_KEY:
         raise LLMError("GEMINI_API_KEY is not configured.")
-    return genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _cached_client(settings.GEMINI_API_KEY)
 
 
-def _retry_call(fn, max_attempts: int = 3, base_delay: float = 1.0):
+def _retry_call(fn, max_attempts: int = 3, base_delay: float = 0.4):
     last_exc: Exception | None = None
     for attempt in range(1, max_attempts + 1):
         try:
@@ -40,12 +46,18 @@ def _retry_call(fn, max_attempts: int = 3, base_delay: float = 1.0):
     raise LLMError(f"Gemini call failed after {max_attempts} attempts: {last_exc}") from last_exc
 
 
-def generate_text(prompt: str, system_instruction: str | None = None, temperature: float = 0.4) -> str:
+def generate_text(
+    prompt: str,
+    system_instruction: str | None = None,
+    temperature: float = 0.3,
+    max_output_tokens: int = 1024,
+) -> str:
     settings = get_settings()
     client = _get_client()
     config = types.GenerateContentConfig(
         temperature=temperature,
         system_instruction=system_instruction,
+        max_output_tokens=max_output_tokens,
     )
 
     def _call():
@@ -75,7 +87,8 @@ def generate_structured(
     prompt: str,
     schema: Type[T],
     system_instruction: str | None = None,
-    temperature: float = 0.2,
+    temperature: float = 0.15,
+    max_output_tokens: int = 1600,
 ) -> T:
     settings = get_settings()
     client = _get_client()
@@ -84,6 +97,7 @@ def generate_structured(
         system_instruction=system_instruction,
         response_mime_type="application/json",
         response_schema=schema,
+        max_output_tokens=max_output_tokens,
     )
 
     def _call():
@@ -116,6 +130,7 @@ def generate_structured(
                     temperature=0.0,
                     response_mime_type="application/json",
                     response_schema=schema,
+                    max_output_tokens=max_output_tokens,
                 ),
             )
             return resp.text or ""
@@ -134,7 +149,6 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     client = _get_client()
     embeddings: list[list[float]] = []
 
-    # Batch in groups of 50 to respect API payload limits
     batch_size = 50
     for i in range(0, len(texts), batch_size):
         batch = texts[i : i + batch_size]

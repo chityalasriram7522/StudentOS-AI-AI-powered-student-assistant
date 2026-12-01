@@ -21,6 +21,7 @@ class RoadmapResponse(BaseModel):
     target_role: str
     milestones: List[RoadmapMilestone]
     identified_gaps: List[str]
+    practice_questions: List[str] = Field(default_factory=list)
 
 
 class MockInterviewStartRequest(BaseModel):

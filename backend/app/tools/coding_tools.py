@@ -1,3 +1,4 @@
+from app.core.cache import make_cache_key, ttl_cache_get, ttl_cache_set
 from app.core.llm import generate_structured
 from app.schemas.coding import (
     CodeReviewResponse,
@@ -11,6 +12,11 @@ def generate_practice_problems(
     language: str = "Java",
     count: int = 3,
 ) -> CodingProblemsResponse:
+    cache_key = make_cache_key("coding_problems", {"t": topic.lower(), "d": difficulty, "l": language.lower(), "c": count})
+    cached = ttl_cache_get(cache_key)
+    if cached is not None:
+        return cached
+
     prompt = (
         f"Generate {count} {difficulty}-difficulty DSA coding practice problems on '{topic}' "
         f"tailored for {language}.\n"
@@ -20,7 +26,9 @@ def generate_practice_problems(
         "- hints: exactly 2 short 1-line hints\n"
         "- expected_complexity: e.g. 'O(n) time, O(n) space'"
     )
-    return generate_structured(prompt, CodingProblemsResponse, temperature=0.15)
+    res = generate_structured(prompt, CodingProblemsResponse, temperature=0.15)
+    ttl_cache_set(cache_key, res, ttl_seconds=300)
+    return res
 
 
 def review_code(language: str, code: str, problem_title: str | None = None) -> CodeReviewResponse:
