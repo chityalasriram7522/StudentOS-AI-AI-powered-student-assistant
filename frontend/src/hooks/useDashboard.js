@@ -8,13 +8,6 @@ export function useDashboardSummary() {
   })
 }
 
-export function useDashboardProgress() {
-  return useQuery({
-    queryKey: ['dashboard-progress'],
-    queryFn: async () => (await apiClient.get('/dashboard/progress')).data,
-  })
-}
-
 export function useOrchestratorChat(onSuccess) {
   const queryClient = useQueryClient()
   return useMutation({
