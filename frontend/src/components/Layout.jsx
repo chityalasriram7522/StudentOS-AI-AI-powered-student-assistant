@@ -58,7 +58,7 @@ export default function Layout({ children }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1.5 px-3 py-2 overflow-y-auto">
+      <nav className="flex-1 space-y-1.5 px-3 py-2 overflow-y-auto no-scrollbar">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const active = location.pathname === item.path
