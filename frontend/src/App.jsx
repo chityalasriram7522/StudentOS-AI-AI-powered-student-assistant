@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import { LoadingState } from './components/States'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import PlannerPage from './pages/PlannerPage'
 import LearningPage from './pages/LearningPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 
@@ -81,7 +82,7 @@ export default function App() {
               path="/planner"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="Study Planner" description="Building in M3." />
+                  <PlannerPage />
                 </ProtectedRoute>
               }
             />
