@@ -1,10 +1,23 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Bot, CalendarClock, CheckCircle2, Flame, Send, Sparkles } from 'lucide-react'
+import {
+  AlertTriangle,
+  Bot,
+  CalendarClock,
+  CheckCircle2,
+  Flame,
+  Leaf,
+  Send,
+  Sparkles,
+  Star,
+  Trees,
+} from 'lucide-react'
 import apiClient from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
 
 export default function DashboardPage() {
+  const { user } = useAuth()
   const queryClient = useQueryClient()
   const [command, setCommand] = useState('')
   const [chatResult, setChatResult] = useState(null)
@@ -35,47 +48,75 @@ export default function DashboardPage() {
     },
   })
 
-  if (isLoading) return <LoadingState message="Loading your StudentOS dashboard..." />
+  const calendarDays = useMemo(() => {
+    const now = new Date()
+    const year = now.getFullYear()
+    const month = now.getMonth()
+    const firstDay = new Date(year, month, 1).getDay()
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    const cells = Array(firstDay).fill(null)
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d)
+    return {
+      monthLabel: now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      today: now.getDate(),
+      cells,
+    }
+  }, [])
+
+  if (isLoading) return <LoadingState message="Preparing your study sanctuary..." />
   if (isError) return <ErrorState message="Could not load dashboard summary." onRetry={refetch} />
+
+  const starRating = Math.min(5, Math.max(1, Math.round((summary.completion_pct || 0) / 20)))
 
   return (
     <div className="space-y-6">
-      {/* Ask StudentOS Command Bar */}
-      <div className="rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-600 to-indigo-700 p-6 text-white shadow-sm">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="h-5 w-5" />
-          <h2 className="text-base font-bold">Ask StudentOS Orchestrator</h2>
+      {/* Scenic Woodland Welcome Banner + Orchestrator Bar */}
+      <div className="woodland-banner rounded-3xl border border-parchment-300 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <div className="flex items-center gap-2 text-forest-800">
+              <Trees className="h-6 w-6 text-brand-600" />
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+                Welcome back, {user?.full_name?.split(' ')[0] || 'Scholar'}!
+              </h2>
+            </div>
+            <p className="mt-1 text-xs sm:text-sm text-forest-700">
+              Here is an overview of your study island — ask StudentOS to plan, prep, or explain.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-2xl bg-parchment-50/90 border border-parchment-300 px-4 py-2 text-xs font-bold text-forest-800">
+            <Flame className="h-4 w-4 text-amber-500" />
+            <span>{summary.streak_days}-day streak</span>
+          </div>
         </div>
-        <p className="text-xs text-indigo-100 mb-4">
-          One command routes across Placement Prep, Study Planner, and Learning Assistant — saving real plans, skill gaps, and quizzes.
-        </p>
+
         <form
           onSubmit={(e) => {
             e.preventDefault()
             if (!command.trim()) return
             chatMutation.mutate(command.trim())
           }}
-          className="flex flex-col sm:flex-row gap-2"
+          className="flex flex-col sm:flex-row gap-2.5"
         >
           <input
             type="text"
             value={command}
             onChange={(e) => setCommand(e.target.value)}
             placeholder="e.g., I have a Java interview next week. I know basic Java but I am weak in DSA. Prepare me."
-            className="flex-1 rounded-xl border-0 bg-white/95 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white"
+            className="flex-1 rounded-2xl border border-parchment-300 bg-parchment-50 px-4 py-3 text-sm text-forest-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           />
           <button
             type="submit"
             disabled={chatMutation.isPending}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-forest-800 px-5 py-3 text-sm font-bold text-parchment-50 hover:bg-forest-700 disabled:opacity-60 shadow-sm"
           >
             <Send className="h-4 w-4" />
-            {chatMutation.isPending ? 'Orchestrating...' : 'Run'}
+            {chatMutation.isPending ? 'Orchestrating...' : 'Ask StudentOS'}
           </button>
         </form>
 
         {chatMutation.isError && (
-          <div className="mt-3 rounded-lg bg-red-500/20 border border-red-300/40 px-3 py-2 text-xs text-white">
+          <div className="mt-3 rounded-xl bg-red-100 border border-red-300 px-4 py-2.5 text-xs font-medium text-red-800">
             {chatMutation.error?.response?.data?.detail || 'Orchestrator request failed.'}
           </div>
         )}
@@ -83,93 +124,130 @@ export default function DashboardPage() {
 
       {/* Orchestrator Response Card */}
       {chatResult && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="parchment-card rounded-2xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-parchment-200 pb-3">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-brand-600" />
-              <span className="text-sm font-bold text-slate-900">Orchestrator Response</span>
+              <span className="text-sm font-bold text-forest-800">Orchestrator Response</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {chatResult.agents_used?.map((agent) => (
                 <span
                   key={agent}
-                  className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700"
+                  className="rounded-full bg-brand-100 border border-brand-200 px-3 py-0.5 text-[11px] font-bold text-brand-700"
                 >
                   {agent} agent
                 </span>
               ))}
             </div>
           </div>
-          <div className="whitespace-pre-wrap text-sm text-slate-700 leading-relaxed">
+          <div className="whitespace-pre-wrap text-sm text-forest-900 leading-relaxed">
             {chatResult.reply}
           </div>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Study Streak</span>
-            <Flame className="h-4 w-4 text-orange-500" />
+      {/* Bento Grid inspired by Sherwood Island */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Overview + Mini Calendar Card */}
+        <div className="lg:col-span-5 parchment-card rounded-2xl p-5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-4">
+            <Leaf className="h-4 w-4 text-brand-600" />
+            <span>Overview</span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{summary.streak_days} days</p>
-        </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Plan Completion</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{summary.completion_pct}%</p>
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-500">Study Rating</p>
+                <div className="mt-1 flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className={`h-4 w-4 ${
+                        n <= starRating ? 'fill-amber-400 text-amber-500' : 'text-parchment-300'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-1 text-xs font-bold text-forest-800">
+                    {summary.completion_pct}%
+                  </span>
+                </div>
+              </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Upcoming Exam</span>
-            <CalendarClock className="h-4 w-4 text-brand-600" />
-          </div>
-          {summary.upcoming_exam ? (
-            <>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {summary.upcoming_exam.days_remaining} days
+              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-500">Upcoming Exam</p>
+                {summary.upcoming_exam ? (
+                  <p className="mt-1 text-sm font-extrabold text-forest-800 flex items-center gap-1.5">
+                    <CalendarClock className="h-4 w-4 text-brand-600" />
+                    {summary.upcoming_exam.days_remaining} days left
+                  </p>
+                ) : (
+                  <p className="mt-1 text-xs text-slate-500">No exam scheduled</p>
+                )}
+              </div>
+
+              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-500">Library</p>
+                <p className="mt-1 text-xs font-bold text-forest-800">
+                  {summary.total_documents} PDFs • {summary.total_quizzes_taken} Quizzes
+                </p>
+              </div>
+            </div>
+
+            {/* Mini Calendar */}
+            <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
+              <p className="text-center text-xs font-bold text-forest-800 mb-2">
+                {calendarDays.monthLabel}
               </p>
-              <p className="text-xs text-slate-500 truncate">{summary.upcoming_exam.title}</p>
-            </>
-          ) : (
-            <p className="mt-2 text-sm font-medium text-slate-400">No exam scheduled</p>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Weak Skills Tracked</span>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              </div>
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+                {calendarDays.cells.map((day, idx) => (
+                  <span
+                    key={idx}
+                    className={`rounded-full py-0.5 ${
+                      day === calendarDays.today
+                        ? 'bg-brand-600 text-white font-bold'
+                        : day
+                        ? 'text-forest-800'
+                        : ''
+                    }`}
+                  >
+                    {day || ''}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{summary.weak_skills.length}</p>
-          <p className="text-xs text-slate-500">
-            {summary.total_documents} PDFs • {summary.total_quizzes_taken} quizzes
-          </p>
         </div>
-      </div>
 
-      {/* Bottom Grid: Today's Tasks & Weak Skills */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">Today&apos;s Study Tasks</h3>
+        {/* Today's Tasks Card */}
+        <div className="lg:col-span-4 parchment-card rounded-2xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800">
+              <CheckCircle2 className="h-4 w-4 text-brand-600" />
+              <span>Today&apos;s Tasks</span>
+            </div>
+            <span className="text-xs font-bold text-brand-600">
+              {summary.today_tasks.filter((t) => t.status === 'done').length}/{summary.today_tasks.length}
+            </span>
+          </div>
+
           {summary.today_tasks.length === 0 ? (
             <EmptyState
-              title="No tasks scheduled for today"
-              description="Use the command bar above or Study Planner to generate a schedule."
+              title="No tasks today"
+              description="Use Ask StudentOS above or Study Planner to create your schedule."
             />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {summary.today_tasks.map((task) => (
                 <div
                   key={task.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2.5"
+                  className="rounded-xl bg-parchment-100 border border-parchment-300 px-3.5 py-2.5 flex items-center justify-between gap-2"
                 >
-                  <div className="flex items-center gap-3">
+                  <label className="flex items-center gap-2.5 cursor-pointer min-w-0">
                     <input
                       type="checkbox"
                       checked={task.status === 'done'}
@@ -179,19 +257,18 @@ export default function DashboardPage() {
                           status: task.status === 'done' ? 'pending' : 'done',
                         })
                       }
-                      className="h-4 w-4 rounded border-slate-300 text-brand-600"
+                      className="h-4 w-4 rounded border-parchment-300 text-brand-600"
                     />
-                    <div>
-                      <p className={`text-sm font-medium ${task.status === 'done' ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                        {task.title}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {task.subject} • {task.duration_min} min
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                    {task.status}
+                    <span
+                      className={`text-xs font-semibold truncate ${
+                        task.status === 'done' ? 'line-through text-slate-400' : 'text-forest-900'
+                      }`}
+                    >
+                      {task.title}
+                    </span>
+                  </label>
+                  <span className="shrink-0 text-[11px] font-bold text-brand-700">
+                    {task.duration_min}m
                   </span>
                 </div>
               ))}
@@ -199,28 +276,33 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">Priority Skill Gaps</h3>
+        {/* Priority Skill Gaps Card */}
+        <div className="lg:col-span-3 parchment-card rounded-2xl p-5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-4">
+            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <span>Skill Gaps</span>
+          </div>
+
           {summary.weak_skills.length === 0 ? (
             <EmptyState
-              title="No skill gaps flagged"
-              description="Run Placement Prep or a Mock Interview to surface skill gaps."
+              title="All clear!"
+              description="Run Placement Prep or a Mock Interview to track skill gaps."
             />
           ) : (
             <div className="space-y-2">
               {summary.weak_skills.map((gap) => (
                 <div
                   key={gap.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2.5"
+                  className="flex items-center justify-between rounded-xl bg-parchment-100 border border-parchment-300 px-3 py-2"
                 >
-                  <span className="text-sm font-medium text-slate-800">{gap.skill}</span>
+                  <span className="text-xs font-bold text-forest-900 truncate">{gap.skill}</span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                       gap.severity === 'high'
-                        ? 'bg-red-100 text-red-700'
+                        ? 'bg-red-100 text-red-800'
                         : gap.severity === 'medium'
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-brand-100 text-brand-700'
                     }`}
                   >
                     {gap.severity}
@@ -229,6 +311,34 @@ export default function DashboardPage() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Bottom Notes Row */}
+      <div className="parchment-card rounded-2xl p-5">
+        <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-3">
+          <Sparkles className="h-4 w-4 text-brand-600" />
+          <span>Study Sanctuary Quick Notes</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
+            <p className="font-bold text-forest-800 mb-1">1. Multi-Agent Command</p>
+            <p className="text-slate-600">
+              Ask for interview prep + schedule + concept help in one sentence via the top bar.
+            </p>
+          </div>
+          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
+            <p className="font-bold text-forest-800 mb-1">2. Smart Rescheduling</p>
+            <p className="text-slate-600">
+              Missed a study block? Mark it missed in Study Planner and click Reschedule.
+            </p>
+          </div>
+          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
+            <p className="font-bold text-forest-800 mb-1">3. Cited PDF Answers</p>
+            <p className="text-slate-600">
+              Upload lecture PDFs in AI Learning for cited answers, quizzes, and flip cards.
+            </p>
+          </div>
         </div>
       </div>
     </div>

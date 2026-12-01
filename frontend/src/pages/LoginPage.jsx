@@ -30,16 +30,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">StudentOS AI</h1>
-            <p className="text-xs text-slate-500">Sign in to your multi-agent workspace</p>
-          </div>
+    <div className="min-h-screen flex items-center justify-center bg-parchment-200 px-4">
+      <div className="w-full max-w-md rounded-3xl border border-parchment-300 bg-parchment-50 p-8 shadow-sm">
+        <div className="wood-sign rounded-2xl px-4 py-3 text-center mb-6">
+          <h1 className="text-xl font-extrabold text-amber-50">StudentOS AI</h1>
+          <p className="text-xs text-amber-100/90">Sign in to your study sanctuary</p>
         </div>
 
         {error && (
