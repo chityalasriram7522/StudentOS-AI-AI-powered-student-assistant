@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import { LoadingState } from './components/States'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import LearningPage from './pages/LearningPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 
 const queryClient = new QueryClient({
@@ -96,7 +97,7 @@ export default function App() {
               path="/learning"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="AI Learning" description="Building in M2." />
+                  <LearningPage />
                 </ProtectedRoute>
               }
             />

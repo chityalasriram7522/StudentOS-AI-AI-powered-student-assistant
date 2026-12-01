@@ -13,6 +13,7 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db import SessionLocal
 from app.routers import auth as auth_router
+from app.routers import learning as learning_router
 
 settings = get_settings()
 
@@ -75,3 +76,4 @@ def health_check() -> dict:
 
 
 app.include_router(auth_router.router)
+app.include_router(learning_router.router)
