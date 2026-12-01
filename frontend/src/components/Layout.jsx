@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
+  ArrowUp,
   BarChart3,
   BookOpen,
   Briefcase,
@@ -34,6 +35,18 @@ export default function Layout({ children }) {
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showTop, setShowTop] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 320)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const todayLabel = new Date().toLocaleDateString('en-US', {
     day: 'numeric',
@@ -109,9 +122,9 @@ export default function Layout({ children }) {
   )
 
   return (
-    <div className="h-dvh w-full flex overflow-hidden bg-parchment-200">
+    <div className="min-h-screen w-full flex bg-parchment-200">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 h-full overflow-y-auto">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         {sidebarContent}
       </aside>
 
@@ -132,8 +145,8 @@ export default function Layout({ children }) {
       )}
 
       {/* Main area */}
-      <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
-        <header className="shrink-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b border-parchment-300 bg-parchment-50/95 backdrop-blur px-3 sm:px-6">
+      <div className="flex flex-1 flex-col min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b border-parchment-300 bg-parchment-50/95 backdrop-blur px-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
@@ -185,10 +198,22 @@ export default function Layout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto">{children}</div>
+        <main className="flex-1">
+          <div className="p-3 sm:p-5 lg:p-6 pb-14 max-w-7xl w-full mx-auto">{children}</div>
         </main>
       </div>
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-2 text-xs font-bold text-parchment-50 shadow-lg border border-forest-700 hover:bg-forest-700 transition"
+        >
+          <ArrowUp className="h-3.5 w-3.5" />
+          Top
+        </button>
+      )}
     </div>
   )
 }
