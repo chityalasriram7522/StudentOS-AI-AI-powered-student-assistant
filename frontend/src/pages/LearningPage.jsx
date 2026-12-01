@@ -125,8 +125,8 @@ export default function LearningPage() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left column: Upload & Document List */}
-      <div className="lg:col-span-4 space-y-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="lg:col-span-4 min-w-0 space-y-4">
+        <div className="parchment-card rounded-2xl p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Upload Study Material (PDF)</h2>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 hover:border-brand-500 hover:bg-brand-50/30 transition-colors">
             <Upload className="h-6 w-6 text-brand-600 mb-2" />
@@ -138,12 +138,12 @@ export default function LearningPage() {
           {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="parchment-card rounded-2xl p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Your Documents ({docs.length})</h2>
           {docs.length === 0 ? (
             <EmptyState title="No PDFs yet" description="Upload lecture slides or notes to generate summaries, quizzes, and RAG answers." />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {docs.map((doc) => {
                 const active = selectedDoc?.id === doc.id
                 return (
@@ -169,17 +169,17 @@ export default function LearningPage() {
       </div>
 
       {/* Right column: Workspace Tabs */}
-      <div className="lg:col-span-8">
+      <div className="lg:col-span-8 min-w-0">
         {!selectedDoc ? (
           <EmptyState
             title="Select or upload a document"
             description="Choose a PDF from the left panel to summarize, study flashcards, take quizzes, or ask cited questions."
           />
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="border-b border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">{selectedDoc.filename}</h2>
+          <div className="parchment-card rounded-2xl overflow-hidden">
+            <div className="border-b border-parchment-300 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-slate-900 truncate">{selectedDoc.filename}</h2>
                 <p className="text-xs text-slate-500">
                   {selectedDoc.page_count} pages • Indexed in ChromaDB
                 </p>

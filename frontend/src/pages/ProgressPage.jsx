@@ -23,8 +23,8 @@ export default function ProgressPage() {
   if (isError) return <ErrorState message="Failed to load progress analytics." onRetry={refetch} />
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-4">Completed Study Hours by Day</h2>
         {data.study_hours_by_day.length === 0 ? (
           <EmptyState title="No study hours logged" description="Complete tasks in your Study Planner to see daily hours." />
@@ -43,7 +43,7 @@ export default function ProgressPage() {
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-4">Quiz Scores Over Time (%)</h2>
         {data.quiz_scores_over_time.length === 0 ? (
           <EmptyState title="No quiz attempts yet" description="Take a quiz in AI Learning to track your mastery." />
@@ -62,7 +62,7 @@ export default function ProgressPage() {
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-4">Skill Gaps Severity</h2>
         {data.skill_gaps.length === 0 ? (
           <EmptyState title="No skill gaps recorded" description="Skill gaps from Placement Prep appear here." />
@@ -81,7 +81,7 @@ export default function ProgressPage() {
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-4">Topic Mastery (%)</h2>
         {data.topic_mastery.length === 0 ? (
           <EmptyState title="No topics tracked yet" description="Upload a syllabus and take quizzes to build topic mastery." />

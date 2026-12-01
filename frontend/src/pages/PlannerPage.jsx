@@ -106,8 +106,8 @@ export default function PlannerPage() {
   return (
     <div className="space-y-6">
       {/* Top Grid: Syllabus Upload & Plan Generator */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900">1. Upload Syllabus</h2>
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
@@ -148,7 +148,7 @@ export default function PlannerPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <div className="min-w-0 parchment-card rounded-2xl p-4 sm:p-5 space-y-3">
           <h2 className="text-sm font-semibold text-slate-900">2. Generate Deterministic Study Plan</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-3">
@@ -200,7 +200,7 @@ export default function PlannerPage() {
       </div>
 
       {/* Active Plan */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="parchment-card rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-base font-bold text-slate-900">{plan ? plan.title : 'Your Schedule'}</h2>
@@ -254,7 +254,7 @@ export default function PlannerPage() {
             description="Upload your syllabus above, set your exam date and daily hours, and click Generate Plan."
           />
         ) : viewMode === 'list' ? (
-          <div className="space-y-2">
+          <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
             {plan.tasks.map((task) => (
               <div
                 key={task.id}

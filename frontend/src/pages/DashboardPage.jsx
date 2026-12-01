@@ -122,7 +122,7 @@ export default function DashboardPage() {
               ))}
             </div>
           </div>
-          <div className="whitespace-pre-wrap text-sm text-forest-900 leading-relaxed">
+          <div className="whitespace-pre-wrap break-words text-sm text-forest-900 leading-relaxed max-h-80 overflow-y-auto pr-1">
             {chatResult.reply}
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function DashboardPage() {
       {/* Bento Grid inspired by Sherwood Island */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Overview + Mini Calendar Card */}
-        <div className="lg:col-span-5 parchment-card rounded-2xl p-5">
+        <div className="lg:col-span-5 min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-4">
             <Leaf className="h-4 w-4 text-brand-600" />
             <span>Overview</span>
@@ -205,7 +205,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Today's Tasks Card */}
-        <div className="lg:col-span-4 parchment-card rounded-2xl p-5">
+        <div className="lg:col-span-4 min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800">
               <CheckCircle2 className="h-4 w-4 text-brand-600" />
@@ -222,7 +222,7 @@ export default function DashboardPage() {
               description="Use Ask StudentOS above or Study Planner to create your schedule."
             />
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {summary.today_tasks.map((task) => (
                 <div
                   key={task.id}
@@ -258,7 +258,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Priority Skill Gaps Card */}
-        <div className="lg:col-span-3 parchment-card rounded-2xl p-5">
+        <div className="lg:col-span-3 min-w-0 parchment-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-4">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             <span>Skill Gaps</span>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
               description="Run Placement Prep or a Mock Interview to track skill gaps."
             />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {summary.weak_skills.map((gap) => (
                 <div
                   key={gap.id}

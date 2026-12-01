@@ -109,18 +109,20 @@ export default function Layout({ children }) {
   )
 
   return (
-    <div className="min-h-screen flex bg-parchment-200">
+    <div className="h-dvh w-full flex overflow-hidden bg-parchment-200">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0">{sidebarContent}</aside>
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 h-full overflow-y-auto">
+        {sidebarContent}
+      </aside>
 
       {/* Mobile sidebar */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-forest-900/60" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-64 max-w-xs flex-1">
+          <div className="relative w-64 max-w-[85vw] flex-1 h-full overflow-y-auto">
             <button
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 rounded-lg p-1 text-parchment-100 hover:text-white"
+              className="absolute right-3 top-4 z-10 rounded-lg p-1 text-parchment-100 hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -130,8 +132,8 @@ export default function Layout({ children }) {
       )}
 
       {/* Main area */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-parchment-300 bg-parchment-50/90 backdrop-blur px-4 sm:px-6">
+      <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
+        <header className="shrink-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b border-parchment-300 bg-parchment-50/95 backdrop-blur px-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
@@ -183,7 +185,9 @@ export default function Layout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto">{children}</div>
+        </main>
       </div>
     </div>
   )

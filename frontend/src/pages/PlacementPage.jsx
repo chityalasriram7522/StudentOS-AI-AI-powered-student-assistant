@@ -117,9 +117,9 @@ export default function PlacementPage() {
       </div>
 
       {tab === 'roadmap' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-4 min-w-0 space-y-4">
+            <div className="parchment-card rounded-2xl p-4 sm:p-5 space-y-3">
               <h2 className="text-sm font-semibold text-slate-900">Generate Placement Roadmap</h2>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">Target Role</label>
@@ -166,7 +166,7 @@ export default function PlacementPage() {
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="parchment-card rounded-2xl p-4 sm:p-5">
               <h3 className="text-sm font-semibold text-slate-900 mb-3">Tracked Skill Gaps</h3>
               {skillGaps.length === 0 ? (
                 <EmptyState title="No skill gaps yet" description="Generate a roadmap or finish a mock interview." />
@@ -185,7 +185,7 @@ export default function PlacementPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 min-w-0">
             {!roadmap ? (
               <EmptyState
                 title="No roadmap generated yet"
@@ -194,7 +194,7 @@ export default function PlacementPage() {
             ) : (
               <div className="space-y-4">
                 {roadmap.milestones.map((m, idx) => (
-                  <div key={idx} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div key={idx} className="parchment-card rounded-2xl p-4 sm:p-5">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-brand-600">{m.phase}</span>
                     </div>
@@ -223,7 +223,7 @@ export default function PlacementPage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+        <div className="parchment-card rounded-2xl p-4 sm:p-6 space-y-5">
           {!activeSession ? (
             <div className="max-w-lg mx-auto space-y-4 py-4">
               <h2 className="text-lg font-bold text-slate-900">Start Stateful Mock Interview</h2>
@@ -287,7 +287,7 @@ export default function PlacementPage() {
                 )}
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-4 max-h-[420px] overflow-y-auto pr-1">
                 {activeSession.turns.map((turn) => (
                   <div key={turn.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
                     <p className="text-xs font-bold text-brand-600">Question {turn.turn_number}</p>
@@ -321,7 +321,7 @@ export default function PlacementPage() {
                     if (!answerText.trim()) return
                     answerMockMutation.mutate()
                   }}
-                  className="flex gap-2 pt-2"
+                  className="flex flex-col sm:flex-row gap-2 pt-2"
                 >
                   <textarea
                     rows={2}
