@@ -13,9 +13,12 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db import SessionLocal
 from app.routers import auth as auth_router
+from app.routers import career as career_router
 from app.routers import chat as chat_router
+from app.routers import coding as coding_router
 from app.routers import dashboard as dashboard_router
 from app.routers import learning as learning_router
+from app.routers import opportunities as opportunities_router
 from app.routers import placement as placement_router
 from app.routers import planner as planner_router
 
@@ -90,3 +93,6 @@ app.include_router(dashboard_router.router)
 app.include_router(learning_router.router)
 app.include_router(planner_router.router)
 app.include_router(placement_router.router)
+app.include_router(coding_router.router)
+app.include_router(career_router.router)
+app.include_router(opportunities_router.router)

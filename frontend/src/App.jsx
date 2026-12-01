@@ -10,7 +10,9 @@ import PlannerPage from './pages/PlannerPage'
 import PlacementPage from './pages/PlacementPage'
 import LearningPage from './pages/LearningPage'
 import ProgressPage from './pages/ProgressPage'
-import ComingSoonPage from './pages/ComingSoonPage'
+import CodingPracticePage from './pages/CodingPracticePage'
+import CareerGuidancePage from './pages/CareerGuidancePage'
+import OpportunitiesPage from './pages/OpportunitiesPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -117,10 +119,7 @@ export default function App() {
               path="/coding-practice"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage
-                    title="Coding Practice (Coding Mentor Agent)"
-                    description="Drop-in Coding Mentor agent for DSA drills, code reviews, and complexity analysis is coming soon."
-                  />
+                  <CodingPracticePage />
                 </ProtectedRoute>
               }
             />
@@ -128,10 +127,7 @@ export default function App() {
               path="/career-guidance"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage
-                    title="Career Guidance Agent"
-                    description="Personalized career pathing, role comparisons, and higher-studies advising is coming soon."
-                  />
+                  <CareerGuidancePage />
                 </ProtectedRoute>
               }
             />
@@ -139,10 +135,7 @@ export default function App() {
               path="/opportunities"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage
-                    title="Opportunity Finder Agent"
-                    description="Curated internships, hackathons, and scholarship matching is coming soon."
-                  />
+                  <OpportunitiesPage />
                 </ProtectedRoute>
               }
             />

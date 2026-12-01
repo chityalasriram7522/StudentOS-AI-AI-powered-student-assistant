@@ -22,9 +22,9 @@ const NAV_ITEMS = [
   { label: 'My Dashboard', path: '/dashboard', icon: LayoutDashboard, soon: false },
   { label: 'Study Planner', path: '/planner', icon: CalendarDays, soon: false },
   { label: 'Placement Prep', path: '/placement', icon: Target, soon: false },
-  { label: 'Coding Practice', path: '/coding-practice', icon: Code2, soon: true },
-  { label: 'Career Guidance', path: '/career-guidance', icon: Compass, soon: true },
-  { label: 'Opportunities', path: '/opportunities', icon: Briefcase, soon: true },
+  { label: 'Coding Practice', path: '/coding-practice', icon: Code2, soon: false },
+  { label: 'Career Guidance', path: '/career-guidance', icon: Compass, soon: false },
+  { label: 'Opportunities', path: '/opportunities', icon: Briefcase, soon: false },
   { label: 'AI Learning', path: '/learning', icon: BookOpen, soon: false },
   { label: 'My Progress', path: '/progress', icon: BarChart3, soon: false },
 ]
