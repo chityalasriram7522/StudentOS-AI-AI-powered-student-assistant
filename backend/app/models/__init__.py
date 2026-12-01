@@ -268,3 +268,20 @@ class CodingSubmission(Base):
     weakness_tag: Mapped[str | None] = mapped_column(String(120), nullable=True)
     feedback_summary: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class CareerPlan(Base):
+    __tablename__ = "career_plans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    recommended_path: Mapped[str] = mapped_column(String(150), nullable=False)
+    reasoning: Mapped[str] = mapped_column(Text, nullable=False)
+    background_analysis: Mapped[str] = mapped_column(Text, default="")
+    strengths: Mapped[list] = mapped_column(JSON, default=list)
+    skill_gaps: Mapped[list] = mapped_column(JSON, default=list)
+    role_comparisons: Mapped[list] = mapped_column(JSON, default=list)
+    roadmap_steps: Mapped[list] = mapped_column(JSON, default=list)
+    recommended_projects: Mapped[list] = mapped_column(JSON, default=list)
+    recommended_certifications: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

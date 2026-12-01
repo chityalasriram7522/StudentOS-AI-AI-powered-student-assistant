@@ -1,7 +1,13 @@
 from unittest.mock import patch
 
 from app.agents.registry import get_enabled_agents
-from app.schemas.career import CareerGuidanceResponse, RoleComparisonItem
+from app.schemas.career import (
+    CareerGuidanceLLMOutput,
+    CertificationRecommendation,
+    ProjectRecommendation,
+    RoadmapStepItem,
+    RoleComparisonItem,
+)
 from app.schemas.coding import (
     CodeExplainResponse,
     CodeReviewResponse,
@@ -86,21 +92,32 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
             reason="Strengthens declaration rules.",
         )
     ]
-    mock_career = CareerGuidanceResponse(
-        recommended_path="Backend Software Engineer",
-        rationale="Strong Java and SQL foundation.",
+    mock_career = CareerGuidanceLLMOutput(
+        recommended_path="Java Developer",
+        reasoning="Matches your Java, SQL, and CSE background.",
+        background_analysis="3rd Year CSE coursework in DBMS and OS aligns well.",
+        strengths=["Java", "SQL"],
+        skill_gaps=["Spring Boot", "Docker"],
         role_comparisons=[
             RoleComparisonItem(
-                role="Backend Engineer",
+                role="Java Developer",
                 fit_score=90,
-                key_skills_needed=["Java", "Spring", "SQL"],
-                pros=["High demand"],
+                reasoning="Strong Java foundation.",
+                key_skills_needed=["Java", "Spring Boot", "SQL"],
+                pros=["High enterprise demand"],
                 challenges=["System design"],
-                entry_projects=["Distributed Cache"],
             )
         ],
-        action_plan_90_days=["Month 1: DSA + Spring Boot"],
-        higher_studies_vs_job_note="2 years industry experience boosts MS applications.",
+        roadmap_steps=[
+            RoadmapStepItem(phase="Weeks 1-2", title="Spring Boot REST APIs", details="Build CRUD APIs with JPA", done=False),
+            RoadmapStepItem(phase="Weeks 3-4", title="Docker & Testing", details="Containerize and test services", done=False),
+        ],
+        recommended_projects=[
+            ProjectRecommendation(title="Campus API Gateway", skills_practiced=["Java", "Spring Boot"], description="Build a rate-limited REST backend.")
+        ],
+        recommended_certifications=[
+            CertificationRecommendation(name="Oracle Java SE Programmer", provider="Oracle", level="Associate", why_relevant="Validates core Java mastery.")
+        ],
     )
     mock_opps = OpportunityMatchResponse(
         summary="Matched 1 top program.",
@@ -149,8 +166,15 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
         assert "Variable Scope" in hist["weaknesses"]
         assert hist["recommendations"][0]["title"] == "Variable Scope Warmup"
 
-        r3 = client.post("/career/advise", json={"interests": ["Backend"]}, headers=headers)
-        assert r3.status_code == 200 and r3.json()["recommended_path"] == "Backend Software Engineer"
+        r3 = client.post("/career/advise", json={"interests": ["Backend"], "roles_to_compare": ["Java Developer", "Cloud Engineer"]}, headers=headers)
+        assert r3.status_code == 200
+        career_body = r3.json()
+        assert career_body["recommended_path"] == "Java Developer"
+        assert "not guarantee employment" in career_body["disclaimer"].lower()
+        assert career_body["progress_pct"] == 0.0
+
+        r3_step = client.patch(f"/career/plan/{career_body['id']}/steps/0", json={"done": True}, headers=headers)
+        assert r3_step.status_code == 200 and r3_step.json()["progress_pct"] == 50.0
 
         r4 = client.post("/opportunities/match", json={"category": "internship"}, headers=headers)
         assert r4.status_code == 200 and r4.json()["opportunities"][0]["title"] == "Google Summer of Code"

@@ -19,13 +19,16 @@ def run_career_guidance_agent(db: Session, user_id: int, state: Dict[str, Any]) 
     req = CareerGuidanceRequest(
         interests=[target],
         current_skills=profile.skills if profile and profile.skills else [],
-        roles_to_compare=[target, "Full-Stack Engineer", "AI/ML Engineer"],
+        roles_to_compare=[target, "Software Developer", "Full Stack Developer", "Generative AI Developer"],
         branch=profile.branch if profile else None,
         year=profile.year if profile else None,
     )
     guidance = career_tools.generate_career_guidance(req)
     return {
-        "summary": f"Recommended career path: {guidance.recommended_path}",
+        "summary": (
+            f"Recommended path: {guidance.recommended_path} — {guidance.reasoning} "
+            "(Advisory guidance only; does not guarantee employment.)"
+        ),
         "career_guidance": guidance.model_dump(mode="json"),
     }
 
@@ -33,8 +36,8 @@ def run_career_guidance_agent(db: Session, user_id: int, state: Dict[str, Any]) 
 AGENT_SPEC = AgentSpec(
     name="career_guidance",
     description=(
-        "Career Guidance Agent: compares tech career roles, advises on industry jobs vs higher studies, "
-        "and builds 90-day career transition action plans."
+        "AI Career Guidance Agent: analyzes interests, skills, and educational background; compares paths "
+        "(Software/Java/Frontend/Full Stack/Data Analyst/AI-ML/GenAI/Cloud); and suggests roadmaps, projects, and certifications."
     ),
     handler=run_career_guidance_agent,
     enabled=True,
