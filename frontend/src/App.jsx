@@ -6,6 +6,7 @@ import { LoadingState } from './components/States'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import PlannerPage from './pages/PlannerPage'
+import PlacementPage from './pages/PlacementPage'
 import LearningPage from './pages/LearningPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 
@@ -90,7 +91,7 @@ export default function App() {
               path="/placement"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="Placement Prep" description="Building in M4." />
+                  <PlacementPage />
                 </ProtectedRoute>
               }
             />
