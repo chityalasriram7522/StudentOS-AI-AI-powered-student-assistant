@@ -5,9 +5,11 @@ import Layout from './components/Layout'
 import { LoadingState } from './components/States'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import DashboardPage from './pages/DashboardPage'
 import PlannerPage from './pages/PlannerPage'
 import PlacementPage from './pages/PlacementPage'
 import LearningPage from './pages/LearningPage'
+import ProgressPage from './pages/ProgressPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 
 const queryClient = new QueryClient({
@@ -75,7 +77,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="My Dashboard" description="Building in M5/M6." />
+                  <DashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -107,7 +109,7 @@ export default function App() {
               path="/progress"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="My Progress" description="Building in M6." />
+                  <ProgressPage />
                 </ProtectedRoute>
               }
             />

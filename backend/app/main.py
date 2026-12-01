@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.db import SessionLocal
 from app.routers import auth as auth_router
 from app.routers import chat as chat_router
+from app.routers import dashboard as dashboard_router
 from app.routers import learning as learning_router
 from app.routers import placement as placement_router
 from app.routers import planner as planner_router
@@ -80,6 +81,7 @@ def health_check() -> dict:
 
 app.include_router(auth_router.router)
 app.include_router(chat_router.router)
+app.include_router(dashboard_router.router)
 app.include_router(learning_router.router)
 app.include_router(planner_router.router)
 app.include_router(placement_router.router)
