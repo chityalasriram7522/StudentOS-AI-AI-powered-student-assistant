@@ -65,7 +65,7 @@ def answer_from_context(question: str, chunks: List[dict]) -> str:
         )
     context_str = "\n\n---\n\n".join(context_blocks)
     prompt = (
-        "Answer the student's question using ONLY the provided source excerpts. "
+        "Answer the student's question directly and concisely (under 150 words) using ONLY the provided source excerpts. "
         "Cite the source filename and page/chunk inline (e.g. [filename, p.2]). "
         "If the excerpts do not contain enough information to answer, say: "
         "\"not found in your materials\".\n\n"
@@ -81,9 +81,7 @@ def explain_concept(concept: str, memory_context: Optional[dict] = None) -> str:
         mem_str = f"Student profile & memory context: {memory_context}\n"
     prompt = (
         f"{mem_str}"
-        f"Explain the concept '{concept}' clearly for a student. "
-        "Adapt depth to their level and weak areas if mentioned in memory. "
-        "Include: 1) Core intuition, 2) Key mechanics/rules, 3) A short concrete example, "
-        "4) Common pitfalls."
+        f"Explain '{concept}' concisely (under 140 words) for a student, adapting depth to their memory context. "
+        "Cover: 1) Core idea, 2) Key rule/complexity, 3) 1 short example, 4) 1 common mistake."
     )
-    return generate_text(prompt, temperature=0.35)
+    return generate_text(prompt, temperature=0.25)

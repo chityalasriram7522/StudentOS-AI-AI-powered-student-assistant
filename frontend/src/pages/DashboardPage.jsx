@@ -122,8 +122,17 @@ export default function DashboardPage() {
               ))}
             </div>
           </div>
-          <div className="whitespace-pre-wrap break-words text-sm text-forest-900 leading-relaxed max-h-80 overflow-y-auto pr-1">
-            {chatResult.reply}
+          <div className="space-y-1.5 text-sm text-forest-900 leading-relaxed max-h-80 overflow-y-auto pr-1">
+            {chatResult.reply.split('\n').map((line, i) => {
+              const clean = line.replace(/\*\*/g, '')
+              if (!clean.trim()) return <div key={i} className="h-1" />
+              const isBullet = clean.trim().startsWith('•') || clean.trim().startsWith('-') || clean.trim().startsWith('*')
+              return (
+                <p key={i} className={isBullet ? 'pl-3 text-xs sm:text-sm text-slate-700' : 'font-semibold text-forest-800'}>
+                  {clean}
+                </p>
+              )
+            })}
           </div>
         </div>
       )}

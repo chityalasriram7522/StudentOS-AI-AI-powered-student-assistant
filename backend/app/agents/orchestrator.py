@@ -156,15 +156,20 @@ def run_orchestrator(db: Session, user_id: int, session_id: str, message: str) -
             }
 
         prompt = (
-            "You are StudentOS AI Synthesizer. Combine the outputs of the specialized agents below "
-            "into ONE clear, well-structured, actionable response for the student.\n"
-            "Include daily tasks if a study plan was created, skill gaps & practice questions if placement ran, "
-            "and concept explanations + quiz summary if learning ran.\n\n"
+            "You are StudentOS AI Synthesizer. Produce a CRISP, ACCURATE, scannable summary of ONLY what the agents actually did and saved.\n"
+            "STRICT RULES:\n"
+            "- Maximum 220 words total. No filler, no generic pep talks, no repeating the prompt.\n"
+            "- Report ONLY exact facts, dates, titles, counts, and questions present in Agent Results below.\n"
+            "- Use short sections with bullet points:\n"
+            "  • Plan: exact plan title, exam date, and daily task highlights (if planner ran)\n"
+            "  • Placement & Skill Gaps: identified gaps + top 2-3 practice questions (if placement ran)\n"
+            "  • Learning & Quiz: 2-sentence core takeaway + quiz title/question count (if learning ran)\n"
+            "  • Other Agents: 1-2 line exact summary for any other agent that ran\n\n"
             f"Student Request: {state['message']}\n\n"
-            f"Agent Results (JSON):\n{json.dumps(results)[:20000]}"
+            f"Agent Results (JSON):\n{json.dumps(results)[:16000]}"
         )
         try:
-            combined = generate_text(prompt, temperature=0.3)
+            combined = generate_text(prompt, temperature=0.15)
         except Exception as exc:
             logger.warning("Synthesizer LLM failed, falling back to deterministic summary: %s", exc)
             combined = "\n\n".join(
