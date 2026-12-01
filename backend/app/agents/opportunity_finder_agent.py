@@ -25,7 +25,7 @@ def run_opportunity_finder_agent(db: Session, user_id: int, state: Dict[str, Any
     )
     matches = opportunity_tools.find_opportunities(req)
     return {
-        "summary": f"Matched {len(matches.opportunities)} internships, hackathons, and scholarships.",
+        "summary": matches.summary,
         "opportunities": matches.model_dump(mode="json"),
     }
 
@@ -33,8 +33,8 @@ def run_opportunity_finder_agent(db: Session, user_id: int, state: Dict[str, Any
 AGENT_SPEC = AgentSpec(
     name="opportunity_finder",
     description=(
-        "Opportunity Finder Agent: matches students to curated internships, hackathons, fellowships, "
-        "and scholarships with fit scores and preparation checklists."
+        "AI Opportunity Finder Agent: searches verified student portals/live APIs for internships, "
+        "scholarships, and hackathons; compares eligibility; generates application checklists; and avoids fabricating dates."
     ),
     handler=run_opportunity_finder_agent,
     enabled=True,

@@ -285,3 +285,22 @@ class CareerPlan(Base):
     recommended_projects: Mapped[list] = mapped_column(JSON, default=list)
     recommended_certifications: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class SavedOpportunity(Base):
+    __tablename__ = "saved_opportunities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    category: Mapped[str] = mapped_column(String(50), default="internship")
+    organization: Mapped[str] = mapped_column(String(180), default="")
+    source_url: Mapped[str] = mapped_column(String(500), default="")
+    verification_status: Mapped[str] = mapped_column(String(50), default="verified_portal")
+    deadline: Mapped[str] = mapped_column(String(120), default="Check official portal")
+    eligibility: Mapped[str] = mapped_column(Text, default="")
+    checklist: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(32), default="pending")  # pending | applied | rejected
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

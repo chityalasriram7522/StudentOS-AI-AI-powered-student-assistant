@@ -18,7 +18,11 @@ from app.schemas.coding import (
     LineExplanation,
     RecommendedExercise,
 )
-from app.schemas.opportunities import OpportunityItem, OpportunityMatchResponse
+from app.schemas.opportunities import (
+    AIRecommendationItem,
+    OpportunityMatchResponse,
+    VerifiedOpportunityItem,
+)
 from app.tools.learning_tools import GeneratedQuizSchema, QuizQuestionSchema
 
 
@@ -120,18 +124,31 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
         ],
     )
     mock_opps = OpportunityMatchResponse(
-        summary="Matched 1 top program.",
-        opportunities=[
-            OpportunityItem(
-                title="Google Summer of Code",
+        summary="Found 1 verified portal and 1 AI recommendation.",
+        live_search_available=False,
+        limitation_notice="Live opportunity search API is not configured; showing verified portals.",
+        verified_opportunities=[
+            VerifiedOpportunityItem(
+                title="Google Summer of Code (GSoC)",
                 category="internship",
                 organization="Google Open Source",
+                source_url="https://summerofcode.withgoogle.com/",
+                verification_status="verified_portal",
+                deadline="Check official portal for current cycle dates",
+                eligibility="18+ students and open-source beginners",
+                eligibility_match_summary="Matches Java & Python skills",
                 fit_score=88,
-                typical_timeline="Feb-Aug",
-                eligibility="University students & OSS contributors",
-                why_good_fit="Matches Java & Python skills",
-                prep_checklist=["Pick org", "Submit PR", "Draft proposal"],
-                search_keywords="Google Summer of Code 2026 organizations",
+                application_checklist=["Pick org", "Submit PR", "Draft proposal"],
+            )
+        ],
+        ai_recommendations=[
+            AIRecommendationItem(
+                title="AI Backend Intern Search Strategy",
+                category="internship",
+                target_organizations="Cloud & Developer Tooling Startups",
+                search_query="Java OR Python software intern remote 2026",
+                why_good_fit="Aligns with Java and Python experience.",
+                prep_checklist=["Update resume", "Prepare 2 projects", "Apply via company careers"],
             )
         ],
     )
@@ -177,4 +194,32 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
         assert r3_step.status_code == 200 and r3_step.json()["progress_pct"] == 50.0
 
         r4 = client.post("/opportunities/match", json={"category": "internship"}, headers=headers)
-        assert r4.status_code == 200 and r4.json()["opportunities"][0]["title"] == "Google Summer of Code"
+        assert r4.status_code == 200
+        opp_body = r4.json()
+        assert opp_body["live_search_available"] is False
+        assert len(opp_body["verified_opportunities"]) == 1
+        assert opp_body["ai_recommendations"][0]["verification_status"] == "ai_recommendation"
+
+        # Save opportunity and mark pending -> applied -> rejected
+        save_r = client.post(
+            "/opportunities/saved",
+            json={
+                "title": "Google Summer of Code (GSoC)",
+                "category": "internship",
+                "organization": "Google Open Source",
+                "source_url": "https://summerofcode.withgoogle.com/",
+                "verification_status": "verified_portal",
+                "deadline": "Check official portal",
+                "checklist": ["Pick org"],
+                "status": "pending",
+            },
+            headers=headers,
+        )
+        assert save_r.status_code == 201 and save_r.json()["status"] == "pending"
+        saved_id = save_r.json()["id"]
+
+        upd_r = client.patch(f"/opportunities/saved/{saved_id}", json={"status": "applied"}, headers=headers)
+        assert upd_r.status_code == 200 and upd_r.json()["status"] == "applied"
+
+        list_r = client.get("/opportunities/saved", headers=headers)
+        assert list_r.status_code == 200 and len(list_r.json()) == 1

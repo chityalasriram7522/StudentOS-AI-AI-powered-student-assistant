@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     MAX_UPLOAD_MB: int = 10
     RATE_LIMIT_LLM: str = "20/minute"
     LOG_LEVEL: str = "INFO"
+    TAVILY_API_KEY: str = ""
+    LIVE_OPPORTUNITY_SEARCH: bool = False
 
     @property
     def cors_origins_list(self) -> List[str]:
