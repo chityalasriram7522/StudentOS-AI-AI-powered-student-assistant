@@ -30,10 +30,12 @@ class SummaryNotesSchema(BaseModel):
     notes: str
 
 
-def summarize_text(content: str, mode: str = "both") -> SummaryNotesSchema:
+def summarize_text(content: str, mode: str = "both", chapter: Optional[str] = None) -> SummaryNotesSchema:
+    focus = f"Focus specifically on chapter/topic: '{chapter}'.\n" if chapter else ""
     prompt = (
         f"You are an expert academic tutor. Mode: {mode}.\n"
-        "Produce a crisp executive summary (max 120 words) and concise bullet-point study notes "
+        f"{focus}"
+        "Produce a crisp chapter/document summary (max 150 words) and concise bullet-point study notes "
         "(max 8 high-yield bullets) grounded ONLY in the material.\n\n"
         f"Material:\n{content[:20000]}"
     )
@@ -75,13 +77,24 @@ def answer_from_context(question: str, chunks: List[dict]) -> str:
     return generate_text(prompt, temperature=0.2)
 
 
-def explain_concept(concept: str, memory_context: Optional[dict] = None) -> str:
-    mem_str = ""
-    if memory_context:
-        mem_str = f"Student profile & memory context: {memory_context}\n"
+def explain_concept(
+    concept: str,
+    memory_context: Optional[dict] = None,
+    level: str = "beginner",
+    context_chunks: Optional[List[dict]] = None,
+) -> str:
+    mem_str = f"Student profile & memory context: {memory_context}\n" if memory_context else ""
+    ctx_str = ""
+    if context_chunks:
+        lines = []
+        for c in context_chunks:
+            loc = c.get("section") or f"Page {c['page']}"
+            lines.append(f"[{c['filename']}, {loc}]: {c['text'][:600]}")
+        ctx_str = "\nRelevant Study Material Excerpts:\n" + "\n".join(lines)
     prompt = (
         f"{mem_str}"
-        f"Explain '{concept}' concisely (under 140 words) for a student, adapting depth to their memory context. "
-        "Cover: 1) Core idea, 2) Key rule/complexity, 3) 1 short example, 4) 1 common mistake."
+        f"Explain '{concept}' in clear, {level}-friendly language (max 160 words). "
+        "Use a simple real-world analogy, 2 key takeaways, 1 short concrete example, and 1 common pitfall."
+        f"{ctx_str}"
     )
-    return generate_text(prompt, temperature=0.25)
+    return generate_text(prompt, temperature=0.2)

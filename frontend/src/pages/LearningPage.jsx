@@ -6,6 +6,7 @@ import {
   FileText,
   HelpCircle,
   Layers,
+  Lightbulb,
   MessageSquare,
   Sparkles,
   Upload,
@@ -19,6 +20,7 @@ const TABS = [
   { id: 'notes', label: 'Notes', icon: BookOpen },
   { id: 'quiz', label: 'Quiz', icon: HelpCircle },
   { id: 'flashcards', label: 'Flashcards', icon: Layers },
+  { id: 'explain', label: 'Explain Topic', icon: Lightbulb },
   { id: 'ask', label: 'Ask (RAG)', icon: MessageSquare },
 ]
 
@@ -27,6 +29,12 @@ export default function LearningPage() {
   const [selectedDocId, setSelectedDocId] = useState(null)
   const [activeTab, setActiveTab] = useState('summary')
   const [uploadError, setUploadError] = useState('')
+
+  // Summary chapter filter & Explain state
+  const [chapterFocus, setChapterFocus] = useState('')
+  const [explainTopic, setExplainTopic] = useState('')
+  const [explainLevel, setExplainLevel] = useState('beginner')
+  const [explainResult, setExplainResult] = useState(null)
 
   // Ask state
   const [question, setQuestion] = useState('')
@@ -66,9 +74,15 @@ export default function LearningPage() {
   })
 
   const summaryMutation = useMutation({
-    mutationFn: async ({ document_id, mode }) =>
-      (await apiClient.post('/learning/summary', { document_id, mode })).data,
+    mutationFn: async ({ document_id, mode, chapter }) =>
+      (await apiClient.post('/learning/summary', { document_id, mode, chapter: chapter || null })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['documents'] }),
+  })
+
+  const explainMutation = useMutation({
+    mutationFn: async ({ topic, document_id, level }) =>
+      (await apiClient.post('/learning/explain', { topic, document_id, level })).data,
+    onSuccess: (data) => setExplainResult(data),
   })
 
   const quizMutation = useMutation({
@@ -112,8 +126,9 @@ export default function LearningPage() {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setUploadError('Please select a valid PDF file.')
+    const lower = file.name.toLowerCase()
+    if (!lower.endsWith('.pdf') && !lower.endsWith('.docx') && !lower.endsWith('.txt')) {
+      setUploadError('Please select a valid PDF, DOCX, or TXT file.')
       return
     }
     uploadMutation.mutate(file)
@@ -127,13 +142,19 @@ export default function LearningPage() {
       {/* Left column: Upload & Document List */}
       <div className="lg:col-span-4 min-w-0 space-y-4">
         <div className="parchment-card rounded-2xl p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">Upload Study Material (PDF)</h2>
+          <h2 className="text-sm font-semibold text-slate-900 mb-3">Upload Study Material (PDF, DOCX, TXT)</h2>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 hover:border-brand-500 hover:bg-brand-50/30 transition-colors">
             <Upload className="h-6 w-6 text-brand-600 mb-2" />
-            <span className="text-xs font-medium text-slate-700">
-              {uploadMutation.isPending ? 'Processing & indexing PDF...' : 'Click to upload PDF (max 10MB)'}
+            <span className="text-xs font-medium text-slate-700 text-center">
+              {uploadMutation.isPending ? 'Extracting, chunking & indexing...' : 'Click to upload PDF, DOCX, or TXT (max 10MB)'}
             </span>
-            <input type="file" accept=".pdf" onChange={handleFileChange} className="hidden" disabled={uploadMutation.isPending} />
+            <input
+              type="file"
+              accept=".pdf,.docx,.txt"
+              onChange={handleFileChange}
+              className="hidden"
+              disabled={uploadMutation.isPending}
+            />
           </label>
           {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
         </div>
@@ -207,18 +228,33 @@ export default function LearningPage() {
             <div className="p-5">
               {(activeTab === 'summary' || activeTab === 'notes') && (
                 <div>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h3 className="text-sm font-semibold text-slate-800">
-                      {activeTab === 'summary' ? 'Executive Summary' : 'Structured Study Notes'}
+                      {activeTab === 'summary' ? 'Chapter / Document Summary' : 'Structured Study Notes'}
                     </h3>
-                    <button
-                      onClick={() => summaryMutation.mutate({ document_id: selectedDoc.id, mode: 'both' })}
-                      disabled={summaryMutation.isPending}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      {summaryMutation.isPending ? 'Generating...' : 'Generate Summary & Notes'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={chapterFocus}
+                        onChange={(e) => setChapterFocus(e.target.value)}
+                        placeholder="Optional chapter/topic focus"
+                        className="rounded-lg border border-parchment-300 bg-white px-2.5 py-1.5 text-xs"
+                      />
+                      <button
+                        onClick={() =>
+                          summaryMutation.mutate({
+                            document_id: selectedDoc.id,
+                            mode: 'both',
+                            chapter: chapterFocus.trim(),
+                          })
+                        }
+                        disabled={summaryMutation.isPending}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {summaryMutation.isPending ? 'Generating...' : 'Generate Summary & Notes'}
+                      </button>
+                    </div>
                   </div>
                   {summaryMutation.isError && (
                     <ErrorState message={summaryMutation.error?.response?.data?.detail || 'Generation failed.'} />
@@ -377,6 +413,81 @@ export default function LearningPage() {
                 </div>
               )}
 
+              {activeTab === 'explain' && (
+                <div className="space-y-4">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!explainTopic.trim()) return
+                      explainMutation.mutate({
+                        topic: explainTopic.trim(),
+                        document_id: selectedDoc.id,
+                        level: explainLevel,
+                      })
+                    }}
+                    className="flex flex-col sm:flex-row gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={explainTopic}
+                      onChange={(e) => setExplainTopic(e.target.value)}
+                      placeholder="Enter a difficult topic (e.g. QuickSort, Deadlocks, Normalization)..."
+                      className="flex-1 rounded-lg border border-parchment-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    />
+                    <select
+                      value={explainLevel}
+                      onChange={(e) => setExplainLevel(e.target.value)}
+                      className="rounded-lg border border-parchment-300 bg-white px-3 py-2 text-sm capitalize"
+                    >
+                      <option value="beginner">Beginner</option>
+                      <option value="intermediate">Intermediate</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={explainMutation.isPending}
+                      className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                    >
+                      {explainMutation.isPending ? 'Explaining...' : 'Explain Simply'}
+                    </button>
+                  </form>
+
+                  {!explainResult ? (
+                    <EmptyState
+                      title="Beginner-friendly concept explainer"
+                      description="Breaks down tough topics with simple analogies and examples, grounded in your document when available."
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-parchment-300 bg-white p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-sm font-bold text-forest-800">{explainResult.topic}</h4>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            explainResult.grounded_in_document
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {explainResult.grounded_in_document ? 'Grounded in Material' : 'General Beginner Guide'}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-800 whitespace-pre-wrap">{explainResult.explanation}</p>
+                      {explainResult.citations?.length > 0 && (
+                        <div className="pt-2 border-t border-parchment-200 flex flex-wrap gap-2">
+                          {explainResult.citations.map((c, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center rounded-md bg-parchment-100 border border-parchment-300 px-2 py-1 text-[11px] text-forest-800"
+                            >
+                              {c.filename} • {c.section || `p.${c.page}`}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {activeTab === 'ask' && (
                 <div className="space-y-4">
                   <form
@@ -391,7 +502,7 @@ export default function LearningPage() {
                       type="text"
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
-                      placeholder="Ask a question grounded in this PDF..."
+                      placeholder="Ask a question grounded in this PDF, DOCX, or TXT..."
                       className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
                     />
                     <button
@@ -406,13 +517,22 @@ export default function LearningPage() {
                   {askHistory.length === 0 ? (
                     <EmptyState
                       title="Ask your study material"
-                      description="Answers include page and chunk citations, or report 'not found in your materials' if absent."
+                      description="Answers include page/section citations, or state 'not found in your materials' if absent."
                     />
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-4 max-h-[420px] overflow-y-auto pr-1">
                       {askHistory.map((item, i) => (
                         <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-                          <p className="text-xs font-semibold text-slate-500">Q: {item.question}</p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-slate-500">Q: {item.question}</p>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                item.found ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {item.found ? 'Grounded in Material' : 'Not in Material'}
+                            </span>
+                          </div>
                           <p className="text-sm text-slate-800 whitespace-pre-wrap">{item.answer}</p>
                           {item.citations?.length > 0 && (
                             <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
@@ -421,7 +541,7 @@ export default function LearningPage() {
                                   key={idx}
                                   className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] text-slate-600"
                                 >
-                                  {c.filename} • p.{c.page} (chunk {c.chunk_index}, sim {c.score})
+                                  {c.filename} • {c.section || `p.${c.page}`} (chunk {c.chunk_index}, sim {c.score})
                                 </span>
                               ))}
                             </div>

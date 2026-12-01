@@ -1,4 +1,7 @@
 import logging
+import os
+import xml.etree.ElementTree as ET
+import zipfile
 from typing import Any, List, Optional
 
 import chromadb
@@ -33,8 +36,77 @@ def extract_pdf_pages(file_path: str) -> List[tuple[int, str]]:
     return pages
 
 
-def chunk_pages(
-    pages: List[tuple[int, str]],
+def extract_docx_sections(file_path: str) -> List[dict[str, Any]]:
+    """Extract meaningful sections from a .docx file without external binary dependencies."""
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    paragraphs: List[str] = []
+    with zipfile.ZipFile(file_path) as zf:
+        xml_bytes = zf.read("word/document.xml")
+    root = ET.fromstring(xml_bytes)
+    for p in root.findall(".//w:p", ns):
+        texts = [t.text for t in p.findall(".//w:t", ns) if t.text]
+        line = "".join(texts).strip()
+        if line:
+            paragraphs.append(line)
+
+    # Group paragraphs into ~1500-char sections
+    sections: List[dict[str, Any]] = []
+    buf: List[str] = []
+    buf_len = 0
+    sec_idx = 1
+    for line in paragraphs:
+        buf.append(line)
+        buf_len += len(line)
+        if buf_len >= 1500:
+            sections.append({"page": sec_idx, "section": f"Section {sec_idx}", "text": "\n".join(buf)})
+            buf = []
+            buf_len = 0
+            sec_idx += 1
+    if buf:
+        sections.append({"page": sec_idx, "section": f"Section {sec_idx}", "text": "\n".join(buf)})
+    return sections
+
+
+def extract_txt_sections(file_path: str) -> List[dict[str, Any]]:
+    raw = ""
+    for enc in ("utf-8", "utf-8-sig", "latin-1"):
+        try:
+            with open(file_path, "r", encoding=enc) as f:
+                raw = f.read()
+            break
+        except UnicodeDecodeError:
+            continue
+    blocks = [b.strip() for b in raw.split("\n\n") if b.strip()]
+    sections: List[dict[str, Any]] = []
+    buf: List[str] = []
+    buf_len = 0
+    sec_idx = 1
+    for block in blocks:
+        buf.append(block)
+        buf_len += len(block)
+        if buf_len >= 1500:
+            sections.append({"page": sec_idx, "section": f"Section {sec_idx}", "text": "\n\n".join(buf)})
+            buf = []
+            buf_len = 0
+            sec_idx += 1
+    if buf:
+        sections.append({"page": sec_idx, "section": f"Section {sec_idx}", "text": "\n\n".join(buf)})
+    return sections
+
+
+def extract_document_sections(file_path: str) -> List[dict[str, Any]]:
+    ext = os.path.splitext(file_path)[1].lower()
+    if ext == ".pdf":
+        return [{"page": p, "section": f"Page {p}", "text": txt} for p, txt in extract_pdf_pages(file_path)]
+    if ext == ".docx":
+        return extract_docx_sections(file_path)
+    if ext == ".txt":
+        return extract_txt_sections(file_path)
+    raise ValueError(f"Unsupported file extension: {ext}")
+
+
+def chunk_sections(
+    sections: List[dict[str, Any]],
     chunk_tokens: int = 800,
     overlap_tokens: int = 100,
 ) -> List[dict[str, Any]]:
@@ -46,7 +118,10 @@ def chunk_pages(
     chunks: List[dict[str, Any]] = []
     global_idx = 0
 
-    for page_num, text in pages:
+    for sec in sections:
+        page_num = int(sec.get("page", 1))
+        section_label = str(sec.get("section") or f"Page {page_num}")
+        text = sec.get("text", "")
         if encoding is not None:
             tokens = encoding.encode(text)
             if not tokens:
@@ -57,7 +132,9 @@ def chunk_pages(
                 end = min(len(tokens), start + chunk_tokens)
                 chunk_text = encoding.decode(tokens[start:end]).strip()
                 if chunk_text:
-                    chunks.append({"chunk_index": global_idx, "page": page_num, "text": chunk_text})
+                    chunks.append(
+                        {"chunk_index": global_idx, "page": page_num, "section": section_label, "text": chunk_text}
+                    )
                     global_idx += 1
                 if end >= len(tokens):
                     break
@@ -74,13 +151,24 @@ def chunk_pages(
                 end = min(len(words), start + word_chunk)
                 chunk_text = " ".join(words[start:end]).strip()
                 if chunk_text:
-                    chunks.append({"chunk_index": global_idx, "page": page_num, "text": chunk_text})
+                    chunks.append(
+                        {"chunk_index": global_idx, "page": page_num, "section": section_label, "text": chunk_text}
+                    )
                     global_idx += 1
                 if end >= len(words):
                     break
                 start += step
 
     return chunks
+
+
+def chunk_pages(
+    pages: List[tuple[int, str]],
+    chunk_tokens: int = 800,
+    overlap_tokens: int = 100,
+) -> List[dict[str, Any]]:
+    sections = [{"page": p, "section": f"Page {p}", "text": txt} for p, txt in pages]
+    return chunk_sections(sections, chunk_tokens=chunk_tokens, overlap_tokens=overlap_tokens)
 
 
 def index_document(
@@ -102,6 +190,7 @@ def index_document(
             "document_id": str(document_id),
             "filename": filename,
             "page": int(c["page"]),
+            "section": str(c.get("section") or f"Page {c['page']}"),
             "chunk_index": int(c["chunk_index"]),
         }
         for c in chunks
@@ -160,6 +249,7 @@ def retrieve_chunks(
                 "document_id": int(meta["document_id"]),
                 "filename": str(meta["filename"]),
                 "page": int(meta["page"]),
+                "section": str(meta.get("section") or f"Page {meta['page']}"),
                 "chunk_index": int(meta["chunk_index"]),
                 "score": round(similarity, 4),
                 "text": text,

@@ -25,6 +25,7 @@ class CitationItem(BaseModel):
     document_id: int
     filename: str
     page: int
+    section: str = ""
     chunk_index: int
     score: float
     excerpt: str
@@ -96,9 +97,23 @@ class FlashcardOut(BaseModel):
 class SummaryRequest(BaseModel):
     document_id: int
     mode: str = Field(default="both")  # summary | notes | both
+    chapter: Optional[str] = None
 
 
 class SummaryResponse(BaseModel):
     document_id: int
     summary: Optional[str] = None
     notes: Optional[str] = None
+
+
+class ExplainConceptRequest(BaseModel):
+    topic: str = Field(min_length=2, max_length=300)
+    document_id: Optional[int] = None
+    level: str = Field(default="beginner")
+
+
+class ExplainConceptResponse(BaseModel):
+    topic: str
+    explanation: str
+    grounded_in_document: bool = False
+    citations: List[CitationItem] = Field(default_factory=list)

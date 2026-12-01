@@ -13,6 +13,8 @@ from app.schemas.learning import (
     AskDocumentRequest,
     AskDocumentResponse,
     DocumentOut,
+    ExplainConceptRequest,
+    ExplainConceptResponse,
     FlashcardOut,
     GenerateFlashcardsRequest,
     GenerateQuizRequest,
@@ -120,4 +122,22 @@ def create_summary(
         user_id=current_user.id,
         document_id=payload.document_id,
         mode=payload.mode,
+        chapter=payload.chapter,
+    )
+
+
+@router.post("/explain", response_model=ExplainConceptResponse)
+@limiter.limit(settings.RATE_LIMIT_LLM)
+def explain_concept_endpoint(
+    request: Request,
+    payload: ExplainConceptRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ExplainConceptResponse:
+    return learning_service.explain_topic(
+        db=db,
+        user_id=current_user.id,
+        topic=payload.topic,
+        document_id=payload.document_id,
+        level=payload.level,
     )

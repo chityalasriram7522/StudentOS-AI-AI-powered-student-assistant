@@ -156,3 +156,26 @@ def test_acceptance_c_pdf_rag_cited_and_not_found(client):
         assert ask_miss.status_code == 200
         assert ask_miss.json()["found"] is False
         assert "not found in your materials" in ask_miss.json()["answer"].lower()
+
+
+def test_learning_txt_docx_and_explain_endpoint(client):
+    headers = _auth_headers(client, "txtuser@uni.edu")
+
+    with patch("app.rag.pipeline.embed_texts", side_effect=lambda texts: [[1.0, 0.0, 0.0] for _ in texts]):
+        up_txt = client.post(
+            "/learning/documents",
+            files={"file": ("notes.txt", b"Merge Sort divides an array in half and takes O(n log n) time.", "text/plain")},
+            headers=headers,
+        )
+        assert up_txt.status_code == 201
+        doc_id = up_txt.json()["id"]
+
+        with patch("app.tools.learning_tools.explain_concept", return_value="Merge Sort splits and merges sorted halves."):
+            exp = client.post(
+                "/learning/explain",
+                json={"topic": "Merge Sort", "document_id": doc_id, "level": "beginner"},
+                headers=headers,
+            )
+            assert exp.status_code == 200
+            assert exp.json()["grounded_in_document"] is True
+            assert len(exp.json()["citations"]) >= 1

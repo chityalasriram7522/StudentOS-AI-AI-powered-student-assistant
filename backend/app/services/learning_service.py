@@ -6,12 +6,20 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.memory.store import load_memory
 from app.models import Document, Flashcard, Quiz, QuizAttempt, QuizQuestion, Topic
-from app.rag.pipeline import chunk_pages, extract_pdf_pages, index_document, retrieve_chunks
+from app.rag.pipeline import (
+    chunk_sections,
+    extract_document_sections,
+    extract_pdf_pages,
+    index_document,
+    retrieve_chunks,
+)
 from app.schemas.learning import (
     AskDocumentResponse,
     CitationItem,
     DocumentOut,
+    ExplainConceptResponse,
     FlashcardOut,
     QuizAttemptRequest,
     QuizAttemptResponse,
@@ -20,19 +28,30 @@ from app.schemas.learning import (
 )
 from app.tools import learning_tools
 
+SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt")
+
 
 def _read_document_text(doc: Document) -> str:
     if not os.path.exists(doc.file_path):
-        raise HTTPException(status_code=404, detail="Stored PDF file not found on disk")
-    pages = extract_pdf_pages(doc.file_path)
-    return "\n\n".join(text for _, text in pages)
+        raise HTTPException(status_code=404, detail="Stored document file not found on disk")
+    ext = os.path.splitext(doc.file_path)[1].lower()
+    if ext == ".pdf":
+        pages = extract_pdf_pages(doc.file_path)
+        return "\n\n".join(text for _, text in pages)
+    sections = extract_document_sections(doc.file_path)
+    return "\n\n".join(s["text"] for s in sections)
 
 
 async def ingest_pdf(db: Session, user_id: int, file: UploadFile) -> DocumentOut:
+    """Ingests PDF, DOCX, or TXT study material into disk, MySQL, and ChromaDB."""
     settings = get_settings()
     filename = file.filename or "document.pdf"
-    if not filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only PDF files are supported.")
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in SUPPORTED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only PDF, DOCX, and TXT files are supported.",
+        )
 
     content = await file.read()
     max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
@@ -42,7 +61,7 @@ async def ingest_pdf(db: Session, user_id: int, file: UploadFile) -> DocumentOut
             detail=f"File exceeds {settings.MAX_UPLOAD_MB} MB limit.",
         )
     if len(content) == 0:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded PDF is empty.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded file is empty.")
 
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     safe_name = f"u{user_id}_{uuid.uuid4().hex}_{os.path.basename(filename)}"
@@ -50,17 +69,22 @@ async def ingest_pdf(db: Session, user_id: int, file: UploadFile) -> DocumentOut
     with open(file_path, "wb") as f:
         f.write(content)
 
-    pages = extract_pdf_pages(file_path)
-    if not pages:
-        raise HTTPException(status_code=400, detail="Could not extract any text from the PDF.")
+    if ext == ".pdf":
+        pages = extract_pdf_pages(file_path)
+        sections = [{"page": p, "section": f"Page {p}", "text": txt} for p, txt in pages]
+    else:
+        sections = extract_document_sections(file_path)
 
-    chunks = chunk_pages(pages, chunk_tokens=800, overlap_tokens=100)
+    if not sections:
+        raise HTTPException(status_code=400, detail="Could not extract any text from the uploaded file.")
+
+    chunks = chunk_sections(sections, chunk_tokens=800, overlap_tokens=100)
 
     doc = Document(
         user_id=user_id,
         filename=filename,
         file_path=file_path,
-        page_count=len(pages),
+        page_count=len(sections),
         chunk_count=len(chunks),
     )
     db.add(doc)
@@ -113,6 +137,7 @@ def ask_documents(
             document_id=c["document_id"],
             filename=c["filename"],
             page=c["page"],
+            section=c.get("section") or f"Page {c['page']}",
             chunk_index=c["chunk_index"],
             score=c["score"],
             excerpt=c["text"][:220] + ("..." if len(c["text"]) > 220 else ""),
@@ -126,13 +151,24 @@ def ask_documents(
     )
 
 
-def generate_summary(db: Session, user_id: int, document_id: int, mode: str = "both") -> SummaryResponse:
+def generate_summary(
+    db: Session,
+    user_id: int,
+    document_id: int,
+    mode: str = "both",
+    chapter: Optional[str] = None,
+) -> SummaryResponse:
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == user_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
 
-    text = _read_document_text(doc)
-    result = learning_tools.summarize_text(text, mode=mode)
+    if chapter and chapter.strip():
+        chunks = retrieve_chunks(user_id=user_id, query=chapter.strip(), document_id=doc.id, top_k=5, min_similarity=0.2)
+        text = "\n\n".join(c["text"] for c in chunks) if chunks else _read_document_text(doc)
+    else:
+        text = _read_document_text(doc)
+
+    result = learning_tools.summarize_text(text, mode=mode, chapter=chapter)
     if mode in ("summary", "both"):
         doc.summary = result.summary
     if mode in ("notes", "both"):
@@ -140,6 +176,47 @@ def generate_summary(db: Session, user_id: int, document_id: int, mode: str = "b
     db.commit()
     db.refresh(doc)
     return SummaryResponse(document_id=doc.id, summary=doc.summary, notes=doc.notes)
+
+
+def explain_topic(
+    db: Session,
+    user_id: int,
+    topic: str,
+    document_id: Optional[int] = None,
+    level: str = "beginner",
+) -> ExplainConceptResponse:
+    chunks: List[dict] = []
+    if document_id is not None:
+        doc = db.query(Document).filter(Document.id == document_id, Document.user_id == user_id).first()
+        if not doc:
+            raise HTTPException(status_code=404, detail="Document not found")
+        chunks = retrieve_chunks(user_id=user_id, query=topic, document_id=doc.id, top_k=3)
+
+    mem = load_memory(db, user_id)
+    explanation = learning_tools.explain_concept(
+        concept=topic,
+        memory_context=mem,
+        level=level,
+        context_chunks=chunks if chunks else None,
+    )
+    citations = [
+        CitationItem(
+            document_id=c["document_id"],
+            filename=c["filename"],
+            page=c["page"],
+            section=c.get("section") or f"Page {c['page']}",
+            chunk_index=c["chunk_index"],
+            score=c["score"],
+            excerpt=c["text"][:200],
+        )
+        for c in chunks
+    ]
+    return ExplainConceptResponse(
+        topic=topic,
+        explanation=explanation,
+        grounded_in_document=len(chunks) > 0,
+        citations=citations,
+    )
 
 
 def generate_quiz(
@@ -230,7 +307,6 @@ def submit_quiz_attempt(
     )
     db.add(attempt)
 
-    # Update topic mastery if matching topic exists for this user
     matching_topics = (
         db.query(Topic)
         .filter(Topic.user_id == user_id, Topic.name.ilike(f"%{quiz.topic_name[:50]}%"))
