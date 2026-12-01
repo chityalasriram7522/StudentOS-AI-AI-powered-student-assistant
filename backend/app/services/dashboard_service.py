@@ -80,15 +80,19 @@ def get_progress(db: Session, user_id: int) -> ProgressResponse:
         .order_by(StudyTask.date.asc())
         .all()
     )
-    hours_map: Dict[str, float] = {}
+    hours_map: Dict[str, dict] = {}
     for t in tasks:
         key = t.date.isoformat()
+        entry = hours_map.setdefault(
+            key,
+            {"date": key, "label": t.date.strftime("%b %d"), "hours": 0.0, "planned_hours": 0.0},
+        )
+        hrs = t.duration_min / 60.0
+        entry["planned_hours"] = round(entry["planned_hours"] + hrs, 2)
         if t.status == "done":
-            hours_map[key] = round(hours_map.get(key, 0.0) + (t.duration_min / 60.0), 2)
-        else:
-            hours_map.setdefault(key, hours_map.get(key, 0.0))
+            entry["hours"] = round(entry["hours"] + hrs, 2)
 
-    study_hours_by_day = [{"date": d, "hours": h} for d, h in sorted(hours_map.items())[-14:]]
+    study_hours_by_day = [v for _, v in sorted(hours_map.items())[-14:]]
 
     attempts = (
         db.query(QuizAttempt)
@@ -99,25 +103,29 @@ def get_progress(db: Session, user_id: int) -> ProgressResponse:
     quiz_scores_over_time = [
         {
             "attempt": idx + 1,
+            "label": f"#{idx + 1} ({a.created_at.strftime('%b %d')})",
             "date": a.created_at.strftime("%Y-%m-%d"),
             "score": a.score,
         }
         for idx, a in enumerate(attempts)
     ]
 
-    gaps = db.query(SkillGap).filter(SkillGap.user_id == user_id).all()
-    skill_gaps = [
-        {
-            "skill": g.skill,
-            "severity": g.severity,
-            "weight": 3 if g.severity == "high" else (2 if g.severity == "medium" else 1),
-        }
-        for g in gaps
-    ]
+    gaps = db.query(SkillGap).filter(SkillGap.user_id == user_id, SkillGap.resolved.is_(False)).all()
+    skill_gaps = sorted(
+        [
+            {
+                "skill": g.skill,
+                "severity": g.severity,
+                "weight": 3 if g.severity == "high" else (2 if g.severity == "medium" else 1),
+            }
+            for g in gaps
+        ],
+        key=lambda x: -x["weight"],
+    )
 
-    topics = db.query(Topic).filter(Topic.user_id == user_id).limit(15).all()
+    topics = db.query(Topic).filter(Topic.user_id == user_id).order_by(Topic.mastery_score.desc()).limit(15).all()
     topic_mastery = [
-        {"topic": t.name[:24], "subject": t.subject, "mastery": t.mastery_score}
+        {"topic": t.name, "subject": t.subject, "mastery": t.mastery_score}
         for t in topics
     ]
 
