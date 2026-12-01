@@ -21,10 +21,10 @@ const LANGUAGES = ['Java', 'Python', 'JavaScript', 'SQL']
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced']
 
 const STARTER_SNIPPETS = {
-  Java: `import java.util.*;\n\nclass Solution {\n  public int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> map = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n      int complement = target - nums[i];\n      if (map.containsKey(complement)) {\n        return new int[] { map.get(complement), i };\n      }\n      map.put(nums[i], i);\n    }\n    return new int[] {};\n  }\n}`,
-  Python: `def two_sum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        comp = target - num\n        if comp in seen:\n            return [seen[comp], i]\n        seen[num] = i\n    return []`,
-  JavaScript: `function twoSum(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const comp = target - nums[i];\n    if (map.has(comp)) return [map.get(comp), i];\n    map.set(nums[i], i);\n  }\n  return [];\n}`,
-  SQL: `SELECT d.department_name, COUNT(e.employee_id) AS emp_count\nFROM departments d\nLEFT JOIN employees e ON d.id = e.department_id\nGROUP BY d.department_name\nORDER BY emp_count DESC;`,
+  Java: `import java.util.*;\n\nclass Solution {\n  public int[] solve(int[] nums, int target) {\n    // Write your Java solution here (no spoilers pre-filled!)\n    return new int[] {};\n  }\n}`,
+  Python: `def solve(nums, target):\n    # Write your Python solution here\n    pass`,
+  JavaScript: `function solve(nums, target) {\n  // Write your JavaScript solution here\n}`,
+  SQL: `-- Write your SQL query here\nSELECT * FROM table_name;`,
 }
 
 export default function CodingPracticePage() {
@@ -45,6 +45,7 @@ export default function CodingPracticePage() {
   const [problemTitle, setProblemTitle] = useState('Two Sum')
   const [code, setCode] = useState(STARTER_SNIPPETS.Java)
   const [reviewResult, setReviewResult] = useState(null)
+  const [showCorrectedCode, setShowCorrectedCode] = useState(false)
   const [explainResult, setExplainResult] = useState(null)
   const [teacherHint, setTeacherHint] = useState(null)
   const [hintLevel, setHintLevel] = useState(1)
@@ -89,6 +90,7 @@ export default function CodingPracticePage() {
       ).data,
     onSuccess: (data) => {
       setReviewResult(data)
+      setShowCorrectedCode(Boolean(data.passed))
       setExplainResult(null)
       queryClient.invalidateQueries({ queryKey: ['coding-history'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
@@ -268,6 +270,11 @@ export default function CodingPracticePage() {
                         <button
                           onClick={() => {
                             setProblemTitle(p.title)
+                            setCode(STARTER_SNIPPETS[language])
+                            setReviewResult(null)
+                            setExplainResult(null)
+                            setTeacherHint(null)
+                            setShowCorrectedCode(false)
                             setTab('review')
                           }}
                           className="rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-brand-700"
@@ -498,11 +505,61 @@ export default function CodingPracticePage() {
                   </div>
                 )}
 
+                {reviewResult.repeated_mistakes?.length > 0 && (
+                  <div className="rounded-xl bg-red-50 border border-red-200 p-3 space-y-2 text-xs">
+                    <p className="font-bold text-red-900">
+                      Repeated Mistake Detected — Targeted Practice Generated
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviewResult.repeated_mistakes.map((rm, i) => (
+                        <span key={i} className="rounded-full bg-white border border-red-200 px-2.5 py-0.5 text-[11px] font-bold text-red-800">
+                          {rm.weakness} ({rm.count}x)
+                        </span>
+                      ))}
+                    </div>
+                    {reviewResult.targeted_exercises?.map((ex, i) => (
+                      <div key={i} className="rounded-lg bg-white border border-red-200 p-2 flex items-center justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-forest-800">{ex.title}</p>
+                          <p className="text-[11px] text-slate-600">{ex.reason}</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setTopic(ex.target_weakness)
+                            setDifficulty(ex.difficulty)
+                            setTab('problems')
+                          }}
+                          className="shrink-0 rounded-lg bg-brand-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                        >
+                          Practice
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div>
-                  <p className="text-xs font-bold text-forest-800 mb-1">Suggested Corrected Code</p>
-                  <pre className="rounded-xl bg-slate-900 p-3 text-xs font-mono text-emerald-100 overflow-x-auto whitespace-pre max-h-64">
-                    {reviewResult.refactored_code}
-                  </pre>
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs font-bold text-forest-800">
+                      {reviewResult.passed ? 'Suggested Refactored Code' : 'Try fixing with hints first'}
+                    </p>
+                    <button
+                      onClick={() => setShowCorrectedCode((v) => !v)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline"
+                    >
+                      {showCorrectedCode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showCorrectedCode ? 'Hide Corrected Code' : 'Still Stuck? Reveal Corrected Code'}
+                    </button>
+                  </div>
+                  {showCorrectedCode ? (
+                    <pre className="rounded-xl bg-slate-900 p-3 text-xs font-mono text-emerald-100 overflow-x-auto whitespace-pre max-h-64">
+                      {reviewResult.refactored_code}
+                    </pre>
+                  ) : (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900">
+                      Your teacher hid the corrected code so you can try fixing it using the error explanation above or clicking <strong>Teacher Hint</strong>.
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -671,6 +728,18 @@ export default function CodingPracticePage() {
 
           <div className="lg:col-span-5 min-w-0 parchment-card rounded-2xl p-5 space-y-3">
             <h2 className="text-sm font-bold text-forest-800">Recommended Exercises for Weaknesses</h2>
+            {historyData?.repeated_mistakes?.length > 0 && (
+              <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 space-y-1">
+                <p className="text-[11px] font-bold text-red-900">Repeated Mistakes Detected:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {historyData.repeated_mistakes.map((rm, i) => (
+                    <span key={i} className="rounded-full bg-white border border-red-200 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                      {rm.weakness} ({rm.count}x)
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             {historyData?.weaknesses?.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {historyData.weaknesses.map((w, i) => (

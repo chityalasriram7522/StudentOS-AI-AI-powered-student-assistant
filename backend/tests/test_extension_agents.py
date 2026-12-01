@@ -167,6 +167,13 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
         r2 = client.post("/coding/review", json={"language": "Java", "problem_title": "Two Sum", "code": "class Solution {}"}, headers=headers)
         assert r2.status_code == 200 and r2.json()["score"] == 5.5 and len(r2.json()["syntax_errors"]) == 1
 
+        # Second mistake on same weakness triggers repeated_mistakes + targeted_exercises
+        r2_repeat = client.post("/coding/review", json={"language": "Java", "problem_title": "Three Sum", "code": "class Solution {}"}, headers=headers)
+        assert r2_repeat.status_code == 200
+        assert r2_repeat.json()["repeated_mistakes"][0]["weakness"] == "Variable Scope"
+        assert r2_repeat.json()["repeated_mistakes"][0]["count"] == 2
+        assert len(r2_repeat.json()["targeted_exercises"]) == 1
+
         r_exp = client.post("/coding/explain", json={"language": "SQL", "code": "SELECT * FROM users;"}, headers=headers)
         assert r_exp.status_code == 200 and len(r_exp.json()["line_by_line"]) == 1
 
@@ -179,7 +186,8 @@ def test_coding_mentor_full_module4_and_other_extensions(client):
         r_hist = client.get("/coding/history?language=Java", headers=headers)
         assert r_hist.status_code == 200
         hist = r_hist.json()
-        assert len(hist["submissions"]) == 1
+        assert len(hist["submissions"]) == 2
+        assert hist["repeated_mistakes"][0]["weakness"] == "Variable Scope"
         assert "Variable Scope" in hist["weaknesses"]
         assert hist["recommendations"][0]["title"] == "Variable Scope Warmup"
 

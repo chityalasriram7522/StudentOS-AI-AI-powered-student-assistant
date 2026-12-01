@@ -1,3 +1,5 @@
+from collections import Counter
+
 from fastapi import APIRouter, Depends, Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -19,6 +21,7 @@ from app.schemas.coding import (
     CodingSubmissionOut,
     HintRequest,
     HintResponse,
+    RepeatedMistake,
 )
 from app.schemas.learning import QuizOut
 from app.services import learning_service, placement_service
@@ -82,6 +85,17 @@ def review_student_code(
             skill=f"{payload.language}: {res.weakness_tag}",
             severity="high" if res.score < 4.0 else "medium",
             source="coding_mentor",
+        )
+
+    # Detect repeated mistakes (2+ occurrences) and generate targeted exercises
+    all_subs = db.query(CodingSubmission).filter(CodingSubmission.user_id == current_user.id).all()
+    counts = Counter(s.weakness_tag for s in all_subs if s.weakness_tag)
+    repeated = [RepeatedMistake(weakness=w, count=c) for w, c in counts.most_common() if c >= 2]
+    res.repeated_mistakes = repeated
+    if repeated:
+        res.targeted_exercises = coding_tools.recommend_exercises_for_weaknesses(
+            [r.weakness for r in repeated],
+            language=payload.language,
         )
     return res
 
@@ -152,9 +166,14 @@ def get_coding_history(
         if g.skill not in weak_tags:
             weak_tags.append(g.skill)
 
+    all_subs = db.query(CodingSubmission).filter(CodingSubmission.user_id == current_user.id).all()
+    counts = Counter(s.weakness_tag for s in all_subs if s.weakness_tag)
+    repeated = [RepeatedMistake(weakness=w, count=c) for w, c in counts.most_common() if c >= 2]
+
     recs = coding_tools.recommend_exercises_for_weaknesses(weak_tags, language=language) if subs or weak_tags else []
     return CodingHistoryResponse(
         submissions=[CodingSubmissionOut.model_validate(s) for s in subs],
         weaknesses=weak_tags,
+        repeated_mistakes=repeated,
         recommendations=recs,
     )

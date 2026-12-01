@@ -48,6 +48,19 @@ class LineExplanation(BaseModel):
     explanation: str
 
 
+class RecommendedExercise(BaseModel):
+    title: str
+    language: str
+    difficulty: str
+    target_weakness: str
+    reason: str
+
+
+class RepeatedMistake(BaseModel):
+    weakness: str
+    count: int
+
+
 class CodeReviewResponse(BaseModel):
     score: float = Field(ge=0.0, le=10.0)
     passed: bool = False
@@ -61,6 +74,8 @@ class CodeReviewResponse(BaseModel):
     improvements: List[str] = Field(default_factory=list)
     weakness_tag: Optional[str] = None
     refactored_code: str
+    repeated_mistakes: List[RepeatedMistake] = Field(default_factory=list)
+    targeted_exercises: List[RecommendedExercise] = Field(default_factory=list)
 
 
 class CodeExplainRequest(BaseModel):
@@ -109,15 +124,8 @@ class CodingSubmissionOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class RecommendedExercise(BaseModel):
-    title: str
-    language: str
-    difficulty: str
-    target_weakness: str
-    reason: str
-
-
 class CodingHistoryResponse(BaseModel):
     submissions: List[CodingSubmissionOut]
     weaknesses: List[str]
+    repeated_mistakes: List[RepeatedMistake] = Field(default_factory=list)
     recommendations: List[RecommendedExercise]
