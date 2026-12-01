@@ -1,11 +1,9 @@
 from dataclasses import dataclass
+from importlib import import_module
+from pathlib import Path
 from typing import Any, Callable, Dict
 
 from sqlalchemy.orm import Session
-
-from app.agents.learning_agent import run_learning_agent
-from app.agents.placement_agent import run_placement_agent
-from app.agents.planner_agent import run_planner_agent
 
 
 @dataclass
@@ -24,43 +22,22 @@ def register_agent(spec: AgentSpec) -> None:
     AGENT_REGISTRY[spec.name] = spec
 
 
-def _register_builtin_agents() -> None:
-    register_agent(
-        AgentSpec(
-            name="placement",
-            description=(
-                "Placement Preparation Agent: generates interview roadmaps, identifies and saves skill gaps, "
-                "suggests DSA practice problems, and generates technical/HR interview questions."
-            ),
-            handler=run_placement_agent,
-            enabled=True,
-        )
-    )
-    register_agent(
-        AgentSpec(
-            name="planner",
-            description=(
-                "Study Planner Agent: parses syllabi, builds deterministic day-by-day study schedules "
-                "with revision slots, and saves plans & tasks to the database."
-            ),
-            handler=run_planner_agent,
-            enabled=True,
-        )
-    )
-    register_agent(
-        AgentSpec(
-            name="learning",
-            description=(
-                "Learning Assistant Agent: explains weak concepts adapted to student level, "
-                "generates quizzes/flashcards, and answers questions from uploaded PDFs."
-            ),
-            handler=run_learning_agent,
-            enabled=True,
-        )
-    )
+def discover_agents() -> None:
+    """
+    Auto-discover any `*_agent.py` module in `app/agents/` that defines `AGENT_SPEC`.
+    New agents (Coding Mentor, Career Guidance, Opportunity Finder) can be added by
+    dropping in one `*_agent.py` file with an `AGENT_SPEC` object.
+    """
+    agents_dir = Path(__file__).resolve().parent
+    for path in sorted(agents_dir.glob("*_agent.py")):
+        module_name = f"app.agents.{path.stem}"
+        mod = import_module(module_name)
+        spec = getattr(mod, "AGENT_SPEC", None)
+        if isinstance(spec, AgentSpec):
+            register_agent(spec)
 
 
-_register_builtin_agents()
+discover_agents()
 
 
 def get_enabled_agents() -> Dict[str, AgentSpec]:

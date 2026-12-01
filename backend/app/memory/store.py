@@ -53,6 +53,8 @@ def extract_and_save_memory(
         updates["weak_topics"] = extracted_params["weak_area"]
     if extracted_params.get("hours_per_day"):
         updates["preferred_study_hours"] = extracted_params["hours_per_day"]
+    if extracted_params.get("days"):
+        updates["exam_days"] = extracted_params["days"]
     if extracted_params.get("target_role"):
         updates["target_role"] = extracted_params["target_role"]
     if extracted_params.get("topic"):

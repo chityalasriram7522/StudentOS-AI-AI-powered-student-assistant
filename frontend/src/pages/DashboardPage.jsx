@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
   Bot,
@@ -12,41 +11,23 @@ import {
   Star,
   Trees,
 } from 'lucide-react'
-import apiClient from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { useDashboardSummary, useOrchestratorChat, useToggleStudyTask } from '../hooks/useDashboard'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const queryClient = useQueryClient()
   const [command, setCommand] = useState('')
   const [chatResult, setChatResult] = useState(null)
 
-  const { data: summary, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboard'],
-    queryFn: async () => (await apiClient.get('/dashboard/summary')).data,
+  const { data: summary, isLoading, isError, refetch } = useDashboardSummary()
+
+  const chatMutation = useOrchestratorChat((data) => {
+    setChatResult(data)
+    setCommand('')
   })
 
-  const chatMutation = useMutation({
-    mutationFn: async (message) =>
-      (await apiClient.post('/chat', { message, session_id: 'dashboard' })).data,
-    onSuccess: (data) => {
-      setChatResult(data)
-      setCommand('')
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['study-plan'] })
-      queryClient.invalidateQueries({ queryKey: ['skill-gaps'] })
-    },
-  })
-
-  const toggleTaskMutation = useMutation({
-    mutationFn: async ({ id, status }) =>
-      (await apiClient.patch(`/planner/tasks/${id}`, { status })).data,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['study-plan'] })
-    },
-  })
+  const toggleTaskMutation = useToggleStudyTask()
 
   const calendarDays = useMemo(() => {
     const now = new Date()

@@ -2,6 +2,7 @@ from typing import Any, Dict
 
 from sqlalchemy.orm import Session
 
+from app.agents.registry import AgentSpec
 from app.schemas.placement import RoadmapRequest
 from app.services import placement_service
 from app.tools import placement_tools
@@ -44,3 +45,14 @@ def run_placement_agent(db: Session, user_id: int, state: Dict[str, Any]) -> Dic
         "roadmap": roadmap.model_dump(mode="json"),
         "practice_questions": practice_questions,
     }
+
+
+AGENT_SPEC = AgentSpec(
+    name="placement",
+    description=(
+        "Placement Preparation Agent: generates interview roadmaps, identifies and saves skill gaps, "
+        "suggests DSA practice problems, and generates technical/HR interview questions."
+    ),
+    handler=run_placement_agent,
+    enabled=True,
+)
