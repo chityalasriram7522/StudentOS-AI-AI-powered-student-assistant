@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowUp,
@@ -36,16 +36,19 @@ export default function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
+  const mainRef = useRef(null)
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (mainRef.current) mainRef.current.scrollTop = 0
     setMenuOpen(false)
   }, [location.pathname])
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 320)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const el = mainRef.current
+    if (!el) return
+    const onScroll = () => setShowTop(el.scrollTop > 320)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
   }, [])
 
   const todayLabel = new Date().toLocaleDateString('en-US', {
@@ -122,9 +125,9 @@ export default function Layout({ children }) {
   )
 
   return (
-    <div className="min-h-screen w-full flex bg-parchment-200">
+    <div className="h-dvh w-full flex overflow-hidden bg-parchment-200">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 h-full overflow-y-auto">
         {sidebarContent}
       </aside>
 
@@ -145,8 +148,8 @@ export default function Layout({ children }) {
       )}
 
       {/* Main area */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b-[1.5px] border-forest-900 bg-parchment-50 px-3 sm:px-6">
+      <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
+        <header className="shrink-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b-[1.5px] border-forest-900 bg-parchment-50 px-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
@@ -198,7 +201,7 @@ export default function Layout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1">
+        <main ref={mainRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
           <div className="p-3 sm:p-5 lg:p-6 pb-14 max-w-7xl w-full mx-auto">{children}</div>
         </main>
       </div>
@@ -206,7 +209,7 @@ export default function Layout({ children }) {
       {showTop && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll back to top"
           className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-2 text-xs font-bold text-parchment-50 shadow-lg border border-forest-700 hover:bg-forest-700 transition"
         >
