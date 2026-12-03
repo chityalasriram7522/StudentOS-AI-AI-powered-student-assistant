@@ -13,16 +13,16 @@
     overflow-x: clip;
   }
   body {
-    background-color: #efe9d6;
-    color: #2f3a2f;
+    background: linear-gradient(155deg, #ebddff 0%, #d9eeff 52%, #efe6ff 100%) fixed;
+    color: #1e1b2e;
     font-family: 'Nunito', 'Quicksand', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Sleek, grab-friendly scrollbars matching the parchment & forest palette */
+  /* Sleek, grab-friendly scrollbars matching the Smart Learning lavender palette */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(43, 70, 52, 0.35) transparent;
+    scrollbar-color: rgba(124, 58, 237, 0.3) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -35,12 +35,12 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: rgba(43, 70, 52, 0.32);
+    background-color: rgba(124, 58, 237, 0.28);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(43, 70, 52, 0.55);
+    background-color: rgba(124, 58, 237, 0.52);
   }
 }
 
@@ -54,42 +54,90 @@
 }
 
 .wood-sign {
-  background: linear-gradient(180deg, #b88758 0%, #98693e 100%);
-  border: 2px solid #754d29;
-  box-shadow: 0 3px 0 #5b3b1e;
+  background: linear-gradient(135deg, #fff1a8 0%, #d8c2ff 60%, #b5ecff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 4px 0 #1e1b2e;
 }
 
 .parchment-card {
-  background-color: #fcfaf2;
-  border: 1px solid #e3dbc3;
-  box-shadow: 0 2px 10px rgba(43, 70, 52, 0.05);
+  background-color: #ffffff;
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 4px 0 #1e1b2e;
 }
 
 .woodland-banner {
-  background: linear-gradient(180deg, #dce9d5 0%, #c6dcb9 45%, #efe9d6 100%);
-  border: 1px solid #e3dbc3;
-  box-shadow: 0 2px 10px rgba(43, 70, 52, 0.05);
+  background: linear-gradient(135deg, #fff2a6 0%, #c8ecff 52%, #e0ccff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 5px 0 #1e1b2e;
 }
 
 .smart-orchid-card {
-  background-color: #f7f3e6;
-  border: 1px solid #e3dbc3;
+  background: linear-gradient(135deg, #b5ecff 0%, #f4a8f8 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-lavender-card {
-  background-color: #f3f7f0;
-  border: 1px solid #c5dab4;
+  background: #dfd0ff;
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-butter-card {
-  background-color: #f7f0dc;
-  border: 1px solid #e3d3ad;
+  background: linear-gradient(135deg, #fff1a8 65%, #d6c2ff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-progress-track {
-  background-color: #e2ecd9;
+  background-color: #efe8ff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(124, 58, 237, 0.14),
+    rgba(124, 58, 237, 0.14) 4px,
+    transparent 4px,
+    transparent 8px
+  );
 }
 
 .smart-progress-fill {
-  background: linear-gradient(90deg, #4c7a56 0%, #355e40 100%);
+  background: linear-gradient(90deg, #ffe27a 0%, #e879f9 60%, #9333ea 100%);
+}
+
+/* Neo-Brutalist Pastel interactive controls across all 6 agent pages */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select,
+main textarea {
+  border-width: 1.5px;
+  border-color: #1e1b2e;
+  border-radius: 0.875rem;
+}
+
+main button.bg-brand-600,
+main button.bg-forest-800,
+main a.bg-brand-600,
+main a.bg-forest-800 {
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+main button.bg-brand-600:active:not(:disabled),
+main button.bg-forest-800:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1e1b2e;
+}
+
+main .bg-parchment-100 {
+  background-color: #f4eeff;
+}
+
+main .bg-amber-50 {
+  background-color: #fff4b8;
+  border-color: #1e1b2e;
+}
+
+main .bg-emerald-50 {
+  background-color: #c8f1ff;
+  border-color: #1e1b2e;
 }
