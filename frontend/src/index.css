@@ -14,30 +14,6 @@
     color: #213728;
     font-family: 'Nunito', 'Quicksand', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
   }
-
-  /* Sleek, grab-friendly scrollbars matching the Sherwood Island palette */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(53, 94, 64, 0.35) transparent;
-  }
-
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background-color: rgba(53, 94, 64, 0.32);
-    border-radius: 9999px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(53, 94, 64, 0.58);
-  }
 }
 
 .no-scrollbar {
