@@ -13,8 +13,8 @@
     overflow-x: clip;
   }
   body {
-    background-color: #f3effa;
-    color: #161521;
+    background: linear-gradient(155deg, #ebddff 0%, #d9eeff 52%, #efe6ff 100%) fixed;
+    color: #1e1b2e;
     font-family: 'Nunito', 'Quicksand', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-overflow-scrolling: touch;
   }
@@ -54,35 +54,39 @@
 }
 
 .wood-sign {
-  background: linear-gradient(135deg, #7c3aed 0%, #9f67f5 58%, #d99bff 100%);
-  border: 2px solid #b983ff;
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+  background: linear-gradient(135deg, #fff1a8 0%, #d8c2ff 60%, #b5ecff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 4px 0 #1e1b2e;
 }
 
 .parchment-card {
   background-color: #ffffff;
-  border: 1px solid #e4d8f8;
-  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.08);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 4px 0 #1e1b2e;
 }
 
 .woodland-banner {
-  background: linear-gradient(135deg, #ebb8ff 0%, #c8b6ff 55%, #fff0b8 100%);
-  box-shadow: 0 12px 32px rgba(124, 58, 237, 0.14);
+  background: linear-gradient(135deg, #fff2a6 0%, #c8ecff 52%, #e0ccff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 5px 0 #1e1b2e;
 }
 
 .smart-orchid-card {
-  background: linear-gradient(145deg, #f6d5ff 0%, #ead2ff 100%);
-  border: 1px solid #e4c2ff;
+  background: linear-gradient(135deg, #b5ecff 0%, #f4a8f8 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-lavender-card {
-  background: linear-gradient(145deg, #ede5ff 0%, #e1d7ff 100%);
-  border: 1px solid #d5c7ff;
+  background: #dfd0ff;
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-butter-card {
-  background: linear-gradient(145deg, #fff5c8 0%, #ffeba3 100%);
-  border: 1px solid #f5dc82;
+  background: linear-gradient(135deg, #fff1a8 65%, #d6c2ff 100%);
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
 }
 
 .smart-progress-track {

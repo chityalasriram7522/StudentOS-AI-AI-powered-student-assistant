@@ -111,8 +111,8 @@ export default function ProgressPage() {
                     formatter={(val, name) => [`${val} hrs`, name === 'hours' ? 'Completed' : 'Planned']}
                   />
                   <Legend formatter={(v) => (v === 'hours' ? 'Completed' : 'Planned')} />
-                  <Bar dataKey="planned_hours" fill="#e9d5ff" radius={[10, 10, 0, 0]} />
-                  <Bar dataKey="hours" fill="#9333ea" radius={[10, 10, 0, 0]} />
+                  <Bar dataKey="planned_hours" fill="#9ce7ff" stroke="#1e1b2e" strokeWidth={1.5} radius={[12, 12, 0, 0]} />
+                  <Bar dataKey="hours" fill="#d8a8ff" stroke="#1e1b2e" strokeWidth={1.5} radius={[12, 12, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

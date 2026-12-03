@@ -31,10 +31,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-parchment-200 px-4">
-      <div className="w-full max-w-md rounded-3xl border border-parchment-300 bg-parchment-50 p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-3xl border-[1.5px] border-forest-800 bg-parchment-50 p-8 shadow-[0_6px_0_#1e1b2e]">
         <div className="wood-sign rounded-2xl px-4 py-3 text-center mb-6">
-          <h1 className="text-xl font-extrabold text-amber-50">StudentOS AI</h1>
-          <p className="text-xs text-amber-100/90">Sign in to your study sanctuary</p>
+          <h1 className="text-xl font-black text-forest-900">StudentOS AI</h1>
+          <p className="text-xs font-bold text-forest-700">Sign in to your smart learning hub</p>
         </div>
 
         {error && (
