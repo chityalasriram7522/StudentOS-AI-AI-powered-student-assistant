@@ -171,7 +171,7 @@ export default function ProgressPage() {
               description="Take a mock interview, coding review, or career check to spot weak areas."
             />
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <div className="space-y-2.5">
               {displayedGaps.map((g, idx) => {
                 const isHigh = g.severity === 'high'
                 const isMed = g.severity === 'medium'
@@ -221,7 +221,7 @@ export default function ProgressPage() {
               description="Upload a syllabus or create a study plan to start tracking topic mastery."
             />
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <div className="space-y-2.5">
               {data.topic_mastery.map((t, idx) => {
                 const pct = Math.round(t.mastery || 0)
                 const statusLabel = pct >= 70 ? 'Mastered' : pct > 0 ? 'In Progress' : 'Needs Quiz'

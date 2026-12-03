@@ -146,7 +146,7 @@ export default function Layout({ children }) {
 
       {/* Main area */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b-[1.5px] border-forest-800 bg-white/85 backdrop-blur px-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between border-b-[1.5px] border-forest-900 bg-parchment-50 px-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
