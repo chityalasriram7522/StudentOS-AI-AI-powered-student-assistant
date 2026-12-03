@@ -55,18 +55,18 @@ export default function Layout({ children }) {
   })
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#ecf8ff] text-forest-800 border-r-[1.5px] border-forest-800">
-      {/* Neo-Brutalist Pastel Brand Header */}
+    <div className="flex h-full flex-col bg-forest-800 text-parchment-100 border-r-[1.5px] border-forest-900">
+      {/* Wooden Signpost Header */}
       <div className="px-4 pt-5 pb-4">
         <div className="wood-sign rounded-2xl px-4 py-3 text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-forest-800">
-            <Leaf className="h-3.5 w-3.5 text-brand-600" />
+          <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-50">
+            <Leaf className="h-3.5 w-3.5 text-amber-100" />
             <span>Welcome to</span>
           </div>
-          <p className="mt-0.5 text-lg font-black tracking-tight text-forest-900">
+          <p className="mt-0.5 text-lg font-black tracking-tight text-white">
             StudentOS AI
           </p>
-          <p className="text-[11px] font-bold text-forest-700">Smart Learning</p>
+          <p className="text-[11px] font-bold text-amber-100">Study Sanctuary</p>
         </div>
       </div>
 
@@ -82,14 +82,14 @@ export default function Layout({ children }) {
               onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-bold transition-all border-[1.5px] ${
                 active
-                  ? 'bg-brand-200 text-forest-900 border-forest-800 shadow-[0_4px_0_#122c26]'
-                  : 'bg-white text-forest-800 border-forest-800/30 hover:border-forest-800 hover:bg-brand-50'
+                  ? 'bg-parchment-50 text-forest-900 border-forest-900 shadow-[0_4px_0_#213728]'
+                  : 'bg-forest-700/60 text-parchment-100 border-forest-900/40 hover:border-parchment-200/40 hover:bg-forest-700'
               }`}
             >
               <span className="flex items-center gap-3">
                 <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-xl border border-forest-800/30 transition ${
-                    active ? 'bg-white text-forest-900 border-forest-800' : 'bg-parchment-100 text-brand-600'
+                  className={`flex h-7 w-7 items-center justify-center rounded-xl border transition ${
+                    active ? 'bg-brand-100 text-brand-600 border-forest-900' : 'bg-forest-900/40 text-brand-200 border-transparent'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -97,7 +97,7 @@ export default function Layout({ children }) {
                 <span>{item.label}</span>
               </span>
               {item.soon && (
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-wood-500 text-forest-900 border border-forest-800">
+                <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-forest-900">
                   Soon
                 </span>
               )}
@@ -108,12 +108,12 @@ export default function Layout({ children }) {
 
       {/* Daily Study Tip Box */}
       <div className="p-3.5">
-        <div className="rounded-2xl bg-[#d1fae5] border-[1.5px] border-forest-800 shadow-[0_3px_0_#122c26] p-3.5 text-xs">
-          <div className="flex items-center gap-1.5 font-extrabold text-forest-900 mb-1">
-            <Sprout className="h-4 w-4 text-brand-600" />
+        <div className="rounded-2xl bg-forest-700 border-[1.5px] border-forest-900 shadow-[0_3px_0_#213728] p-3.5 text-xs">
+          <div className="flex items-center gap-1.5 font-extrabold text-amber-100 mb-1">
+            <Sprout className="h-4 w-4 text-brand-200" />
             <span>Daily Tip</span>
           </div>
-          <p className="text-forest-800 font-semibold leading-relaxed">
+          <p className="text-parchment-100 font-semibold leading-relaxed">
             Review weak topics in the last 20% of your plan to lock in long-term recall!
           </p>
         </div>
