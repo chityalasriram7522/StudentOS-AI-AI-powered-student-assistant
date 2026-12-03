@@ -80,14 +80,20 @@ export default function Layout({ children }) {
               key={item.path}
               to={item.path}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-semibold transition-all ${
+              className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-sm font-semibold transition-all ${
                 active
-                  ? 'bg-parchment-50 text-forest-800 shadow-sm'
+                  ? 'bg-parchment-50 text-forest-800 shadow-md'
                   : 'text-parchment-100/90 hover:bg-forest-700 hover:text-white'
               }`}
             >
               <span className="flex items-center gap-3">
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-600' : 'text-emerald-200/80'}`} />
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                    active ? 'bg-brand-200 text-forest-900' : 'bg-white/5 text-brand-200'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                </span>
                 <span>{item.label}</span>
               </span>
               {item.soon && (

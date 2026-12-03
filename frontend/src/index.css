@@ -61,10 +61,41 @@
 
 .parchment-card {
   background-color: #ffffff;
-  border: 1px solid #e4dbf4;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.06);
+  border: 1px solid #e4d8f8;
+  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.08);
 }
 
 .woodland-banner {
-  background: linear-gradient(135deg, #f3d1ff 0%, #dcd0ff 52%, #fff3c4 100%);
+  background: linear-gradient(135deg, #ebb8ff 0%, #c8b6ff 55%, #fff0b8 100%);
+  box-shadow: 0 12px 32px rgba(124, 58, 237, 0.14);
+}
+
+.smart-orchid-card {
+  background: linear-gradient(145deg, #f6d5ff 0%, #ead2ff 100%);
+  border: 1px solid #e4c2ff;
+}
+
+.smart-lavender-card {
+  background: linear-gradient(145deg, #ede5ff 0%, #e1d7ff 100%);
+  border: 1px solid #d5c7ff;
+}
+
+.smart-butter-card {
+  background: linear-gradient(145deg, #fff5c8 0%, #ffeba3 100%);
+  border: 1px solid #f5dc82;
+}
+
+.smart-progress-track {
+  background-color: #efe8ff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(124, 58, 237, 0.14),
+    rgba(124, 58, 237, 0.14) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.smart-progress-fill {
+  background: linear-gradient(90deg, #ffe27a 0%, #e879f9 60%, #9333ea 100%);
 }

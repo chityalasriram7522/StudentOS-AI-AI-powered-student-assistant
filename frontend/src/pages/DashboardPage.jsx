@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
+  ArrowUpRight,
   Bot,
   CalendarClock,
   CheckCircle2,
@@ -89,7 +90,7 @@ export default function DashboardPage() {
           <button
             type="submit"
             disabled={chatMutation.isPending}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-forest-800 px-5 py-3 text-sm font-bold text-parchment-50 hover:bg-forest-700 disabled:opacity-60 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-forest-800 px-5 py-3 text-sm font-bold text-parchment-50 hover:bg-forest-700 disabled:opacity-60 shadow-md"
           >
             <Send className="h-4 w-4" />
             {chatMutation.isPending ? 'Orchestrating...' : 'Ask StudentOS'}
@@ -148,40 +149,61 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-3">
-              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
-                <p className="text-[11px] font-bold uppercase text-slate-500">Study Rating</p>
-                <div className="mt-1 flex items-center gap-1">
+              <div className="smart-lavender-card rounded-2xl p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase text-forest-700">Average Progress</p>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest-800 text-white">
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star
                       key={n}
                       className={`h-4 w-4 ${
-                        n <= starRating ? 'fill-amber-400 text-amber-500' : 'text-parchment-300'
+                        n <= starRating ? 'fill-amber-400 text-amber-500' : 'text-white/80'
                       }`}
                     />
                   ))}
-                  <span className="ml-1 text-xs font-bold text-forest-800">
+                  <span className="ml-auto text-sm font-black text-forest-800">
                     {summary.completion_pct}%
                   </span>
                 </div>
+                <div className="mt-2 h-2.5 w-full rounded-full smart-progress-track overflow-hidden">
+                  <div
+                    className="h-full rounded-full smart-progress-fill"
+                    style={{ width: `${Math.max(8, Math.min(100, summary.completion_pct || 0))}%` }}
+                  />
+                </div>
               </div>
 
-              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
-                <p className="text-[11px] font-bold uppercase text-slate-500">Upcoming Exam</p>
-                {summary.upcoming_exam ? (
-                  <p className="mt-1 text-sm font-extrabold text-forest-800 flex items-center gap-1.5">
-                    <CalendarClock className="h-4 w-4 text-brand-600" />
-                    {summary.upcoming_exam.days_remaining} days left
+              <div className="smart-butter-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase text-forest-700">Upcoming Exam</p>
+                  {summary.upcoming_exam ? (
+                    <p className="mt-1 text-sm font-extrabold text-forest-800 flex items-center gap-1.5">
+                      <CalendarClock className="h-4 w-4 text-brand-600" />
+                      {summary.upcoming_exam.days_remaining} days left
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs font-semibold text-forest-700">No exam scheduled</p>
+                  )}
+                </div>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-800 text-white">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+
+              <div className="smart-orchid-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase text-forest-700">Library</p>
+                  <p className="mt-1 text-xs font-extrabold text-forest-800">
+                    {summary.total_documents} PDFs • {summary.total_quizzes_taken} Quizzes
                   </p>
-                ) : (
-                  <p className="mt-1 text-xs text-slate-500">No exam scheduled</p>
-                )}
-              </div>
-
-              <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3">
-                <p className="text-[11px] font-bold uppercase text-slate-500">Library</p>
-                <p className="mt-1 text-xs font-bold text-forest-800">
-                  {summary.total_documents} PDFs • {summary.total_quizzes_taken} Quizzes
-                </p>
+                </div>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-800 text-white">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
               </div>
             </div>
 
@@ -305,27 +327,42 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom Notes Row */}
-      <div className="parchment-card rounded-2xl p-5">
+      <div className="parchment-card rounded-3xl p-5">
         <div className="flex items-center gap-2 text-sm font-extrabold text-forest-800 mb-3">
           <Sparkles className="h-4 w-4 text-brand-600" />
           <span>Study Sanctuary Quick Notes</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
-            <p className="font-bold text-forest-800 mb-1">1. Multi-Agent Command</p>
-            <p className="text-slate-600">
+          <div className="smart-orchid-card rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between">
+              <p className="font-extrabold text-forest-800">1. Multi-Agent Command</p>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest-800 text-white">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="text-forest-700">
               Ask for interview prep + schedule + concept help in one sentence via the top bar.
             </p>
           </div>
-          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
-            <p className="font-bold text-forest-800 mb-1">2. Smart Rescheduling</p>
-            <p className="text-slate-600">
+          <div className="smart-lavender-card rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between">
+              <p className="font-extrabold text-forest-800">2. Smart Rescheduling</p>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest-800 text-white">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="text-forest-700">
               Missed a study block? Mark it missed in Study Planner and click Reschedule.
             </p>
           </div>
-          <div className="rounded-xl bg-parchment-100 border border-parchment-300 p-3.5">
-            <p className="font-bold text-forest-800 mb-1">3. Cited PDF Answers</p>
-            <p className="text-slate-600">
+          <div className="smart-butter-card rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between">
+              <p className="font-extrabold text-forest-800">3. Cited PDF Answers</p>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest-800 text-white">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="text-forest-700">
               Upload lecture PDFs in AI Learning for cited answers, quizzes, and flip cards.
             </p>
           </div>
