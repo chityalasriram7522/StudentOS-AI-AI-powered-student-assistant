@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
+  ArrowUp,
   BarChart3,
   BookOpen,
   Briefcase,
@@ -34,10 +35,21 @@ export default function Layout({ children }) {
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showTop, setShowTop] = useState(false)
+  const mainRef = useRef(null)
 
   useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0
     setMenuOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    const onScroll = () => setShowTop(el.scrollTop > 320)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
 
   const todayLabel = new Date().toLocaleDateString('en-US', {
     day: 'numeric',
@@ -189,10 +201,22 @@ export default function Layout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-          <div className="p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto">{children}</div>
+        <main ref={mainRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <div className="p-3 sm:p-5 lg:p-6 pb-14 max-w-7xl w-full mx-auto">{children}</div>
         </main>
       </div>
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-2 text-xs font-bold text-parchment-50 shadow-lg border border-forest-700 hover:bg-forest-700 transition"
+        >
+          <ArrowUp className="h-3.5 w-3.5" />
+          Top
+        </button>
+      )}
     </div>
   )
 }

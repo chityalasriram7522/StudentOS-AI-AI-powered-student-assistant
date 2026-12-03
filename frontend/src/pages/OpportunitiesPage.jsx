@@ -89,8 +89,8 @@ export default function OpportunitiesPage() {
       </div>
 
       {tab === 'discover' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-4 lg:self-start">
             <div className="parchment-card rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-forest-800">
                 <Briefcase className="h-4 w-4 text-brand-600" />
