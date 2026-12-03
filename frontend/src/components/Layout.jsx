@@ -55,7 +55,7 @@ export default function Layout({ children }) {
   })
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#f4eeff] text-forest-800 border-r-[1.5px] border-forest-800">
+    <div className="flex h-full flex-col bg-[#ecf8ff] text-forest-800 border-r-[1.5px] border-forest-800">
       {/* Neo-Brutalist Pastel Brand Header */}
       <div className="px-4 pt-5 pb-4">
         <div className="wood-sign rounded-2xl px-4 py-3 text-center">
@@ -82,7 +82,7 @@ export default function Layout({ children }) {
               onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-bold transition-all border-[1.5px] ${
                 active
-                  ? 'bg-brand-200 text-forest-900 border-forest-800 shadow-[0_4px_0_#1e1b2e]'
+                  ? 'bg-brand-200 text-forest-900 border-forest-800 shadow-[0_4px_0_#122c26]'
                   : 'bg-white text-forest-800 border-forest-800/30 hover:border-forest-800 hover:bg-brand-50'
               }`}
             >
@@ -108,7 +108,7 @@ export default function Layout({ children }) {
 
       {/* Daily Study Tip Box */}
       <div className="p-3.5">
-        <div className="rounded-2xl bg-[#fff1a8] border-[1.5px] border-forest-800 shadow-[0_3px_0_#1e1b2e] p-3.5 text-xs">
+        <div className="rounded-2xl bg-[#d1fae5] border-[1.5px] border-forest-800 shadow-[0_3px_0_#122c26] p-3.5 text-xs">
           <div className="flex items-center gap-1.5 font-extrabold text-forest-900 mb-1">
             <Sprout className="h-4 w-4 text-brand-600" />
             <span>Daily Tip</span>
