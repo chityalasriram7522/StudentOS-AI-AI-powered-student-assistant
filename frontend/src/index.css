@@ -103,3 +103,41 @@
 .smart-progress-fill {
   background: linear-gradient(90deg, #ffe27a 0%, #e879f9 60%, #9333ea 100%);
 }
+
+/* Neo-Brutalist Pastel interactive controls across all 6 agent pages */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select,
+main textarea {
+  border-width: 1.5px;
+  border-color: #1e1b2e;
+  border-radius: 0.875rem;
+}
+
+main button.bg-brand-600,
+main button.bg-forest-800,
+main a.bg-brand-600,
+main a.bg-forest-800 {
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 3px 0 #1e1b2e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+main button.bg-brand-600:active:not(:disabled),
+main button.bg-forest-800:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1e1b2e;
+}
+
+main .bg-parchment-100 {
+  background-color: #f4eeff;
+}
+
+main .bg-amber-50 {
+  background-color: #fff4b8;
+  border-color: #1e1b2e;
+}
+
+main .bg-emerald-50 {
+  background-color: #c8f1ff;
+  border-color: #1e1b2e;
+}
